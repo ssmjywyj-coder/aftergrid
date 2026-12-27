@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AFTERGRID 우리동네 생존</title>
+<meta name="claude:search" content="AFTERGRID, a Korean portrait mobile 3D zombie survival game. Your own neighbourhood, found by GPS or searched by name, becomes a ruined miniature city. Shoot, reload, roll in four directions, throw grenades, scavenge, fight five mini-bosses and two final bosses, then upgrade weapons and functional gear at the safehouse. Dark olive and orange look.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#151817;--pn:#212524;--ln:#3d433f;--tx:#F1EEE4;--dm:#b3b1a4;--lm:#C5DB5E;--or:#E8A342;--rd:#E4705F;--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+body{color:var(--tx);font:16px/1.45 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}h1,h2,h3,.f{font-family:"Black Han Sans","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.1}p{margin:0}
+button{font:700 16px/1.2 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:4px;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.25)}button[disabled]{opacity:.42}button:focus-visible,input:focus-visible{outline:2px solid var(--lm);outline-offset:2px}
+.or{background:linear-gradient(#f0b152,#d98f2f);color:#1c150b;border-color:#f5c67b;min-height:56px;font-size:19px;width:100%;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+[hidden]{display:none!important}svg{display:block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="게임 화면"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;--s:0 1px 3px #000c}
+#mm{position:absolute;left:12px;top:calc(var(--t) + 12px);width:92px;height:92px;border:2px solid #d8d5c8;background:#1b1e1d}
+#pl{position:absolute;left:12px;top:calc(var(--t) + 110px);text-shadow:var(--s);font-size:13px;font-weight:600;max-width:48vw}#pl .f{font-size:23px}
+#bars{position:absolute;left:114px;right:66px;top:calc(var(--t) + 12px);display:grid;gap:4px;max-width:330px}
+.br{display:flex;align-items:center;gap:7px;background:#121413d9;padding:4px 8px 4px 6px;height:24px;font:700 13px "IBM Plex Sans KR",sans-serif}.br i{flex:1;height:9px;background:#3a3d3a;overflow:hidden}.br b{display:block;height:100%;background:var(--rd);transition:width .15s}.br span{min-width:34px;text-align:right}
+#ps{position:absolute;right:12px;top:calc(var(--t) + 12px);width:46px;height:46px;padding:0;display:grid;place-items:center;pointer-events:auto;background:#1a1d1ce0}
+#ob{position:absolute;right:12px;top:calc(var(--t) + 68px);background:#121413d0;border-left:3px solid var(--or);padding:6px 10px;font-size:14px;font-weight:600;max-width:46vw}
+#bs{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--t) + 172px);width:min(78vw,360px);background:#121413d9;border:1px solid var(--rd);padding:6px 10px;text-align:center;font-weight:700;font-size:15px}#bs i{display:block;height:9px;background:#41201c;margin-top:4px}#bs b{display:block;height:100%;background:var(--rd)}
+#ban{position:absolute;left:16px;right:16px;top:27%;text-align:center;opacity:0;transition:opacity .3s;text-shadow:0 2px 10px #000,0 0 3px #000}#ban.on{opacity:1}#ban h2{font-size:clamp(32px,9.5vw,52px)}#ban p{font-weight:600}
+#ts{position:absolute;left:0;right:0;top:21%;display:grid;justify-items:center;gap:5px}#ts div{background:#121413d9;padding:5px 12px;font-weight:600;font-size:14px;border-left:3px solid var(--lm);max-width:88vw}
+#joy{position:absolute;left:20px;bottom:calc(var(--b) + 96px);width:122px;height:122px;border-radius:50%;background:#12141373;border:2px solid #f1eee44d}#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#a9aaa3d9;border:2px solid #f1eee4}
+.rb{position:absolute;border-radius:50%;padding:0;display:grid;place-items:center;pointer-events:auto;background:#161918d9;border:2px solid #9c9b91;touch-action:none}
+#fi{right:20px;bottom:calc(var(--b) + 168px);width:86px;height:86px}#fi.on{border-color:var(--or);background:#5a3a15d9}#rl{right:16px;bottom:calc(var(--b) + 88px);width:70px;height:70px}#gr{right:36px;bottom:calc(var(--b) + 264px);width:58px;height:58px}#ia{right:98px;bottom:calc(var(--b) + 92px);width:62px;height:62px}#re{right:116px;bottom:calc(var(--b) + 196px);width:52px;height:52px}#he{right:104px;bottom:calc(var(--b) + 256px);width:52px;height:52px}
+.rb small{position:absolute;bottom:-7px;background:#121413;padding:0 5px;font:700 13px "IBM Plex Sans KR",sans-serif;border-radius:3px;white-space:nowrap}#ia.lt{border-color:var(--lm);color:var(--lm)}#rl.lo{opacity:.45}
+#sl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 14px);display:flex;gap:7px;pointer-events:auto}#sl button{width:98px;height:62px;padding:4px 7px;background:#151817e0;border:2px solid #55594f;display:grid;align-content:space-between;text-align:right;font-size:14px}#sl button.on{border-color:var(--lm)}#sl canvas,#sl img{width:80px;height:27px;object-fit:contain;justify-self:center}#sl span{line-height:1}#sl button:last-child{width:66px}#sl button:last-child img{width:32px}
+.dn{position:absolute;left:0;top:0;font:700 15px "IBM Plex Sans KR",sans-serif;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}.dn.c{color:var(--or);font-size:19px}
+#ar{position:absolute;left:0;top:0;background:var(--lm);color:#1b2008;font-weight:700;font-size:13px;padding:2px 8px;border-radius:3px;white-space:nowrap}
+#pg{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:130px;text-align:center;font-weight:700;font-size:14px;text-shadow:var(--s)}#pg i{display:block;height:7px;background:#121413cc;margin-top:3px}#pg b{display:block;height:100%;background:var(--lm)}
+@media (max-height:640px){#fi{bottom:calc(var(--b) + 144px);width:72px;height:72px}#gr{bottom:calc(var(--b) + 222px)}#he{bottom:calc(var(--b) + 212px)}#re{bottom:calc(var(--b) + 158px)}#rl{width:60px;height:60px;bottom:calc(var(--b) + 78px)}#ia{bottom:calc(var(--b) + 82px)}#joy{bottom:calc(var(--b) + 80px)}}
+</style>
+<div id="hud" hidden>
+  <canvas id="mm" width="184" height="184" aria-label="작은 지도"></canvas><div id="pl"><div class="f" id="pn"></div><div id="pw"></div></div>
+  <div id="bars"><div class="br"><span id="i1" style="min-width:0"></span><i><b id="bh"></b></i><span id="th"></span></div><div class="br"><span id="i2" style="min-width:0"></span><i><b id="bt" style="background:var(--lm)"></b></i><span id="tt"></span></div><div class="br" id="inf" hidden><span id="i3" style="min-width:0"></span><i><b id="bi" style="background:#b58ad0"></b></i><span id="ti"></span></div></div>
+  <button id="ps" aria-label="일시정지"></button><div id="ob"></div><div id="bs" hidden><span></span><i><b></b></i></div>
+  <div id="ts"></div><div id="ban"><h2></h2><p></p></div><div id="dns"></div><div id="ar" hidden></div><div id="pg" hidden><span></span><i><b></b></i></div>
+  <div id="joy"><i></i></div>
+  <button class="rb" id="gr" aria-label="투척"></button><button class="rb" id="he" aria-label="치료"></button><button class="rb" id="re" aria-label="재장전"></button><button class="rb" id="fi" aria-label="사격"></button><button class="rb" id="ia" aria-label="근접 공격 또는 수색"></button><button class="rb" id="rl" aria-label="구르기"></button>
+  <div id="sl"><button id="s0"></button><button id="s1"></button><button id="s2"></button></div>
+</div>
+
+<style>
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}#ui>*{width:100%;max-width:560px;margin-inline:auto}
+#hd{display:flex;align-items:center;gap:10px;padding:calc(var(--t) + 12px) 16px 10px;border-bottom:1px solid var(--ln)}#hd h1{font-size:30px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hd h1 small{display:block;font:600 13px/1.3 "IBM Plex Sans KR",sans-serif;color:var(--dm);margin-top:3px;white-space:normal}
+#rs{display:grid;gap:2px;font-weight:700;font-size:14px;text-align:right}#rs span{color:var(--or)}#rs em{font-style:normal;color:var(--dm);font-weight:600}
+#bd{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px 16px 22px}#nv{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ln);padding-bottom:var(--b);background:#111413}#nv button{border:0;border-radius:0;background:none;min-height:62px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;color:var(--dm);border-top:3px solid transparent}#nv button.on{color:var(--or);border-top-color:var(--or);background:linear-gradient(#3b2a12,transparent)}
+.p{background:var(--pn);border:1px solid var(--ln);border-radius:4px;padding:13px;margin-bottom:10px}.h{font-size:22px;margin:16px 0 8px}.d{color:var(--dm);font-size:14px}.r{display:flex;align-items:center;gap:10px}.r>.g{flex:1}.gd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero{height:190px;background-size:cover;background-position:center;margin:-12px -16px 12px;border-bottom:1px solid var(--ln);display:flex;align-items:flex-end;padding:12px 16px;text-shadow:0 1px 6px #000}.hero h2{font-size:27px}
+.c{padding:8px 6px;min-height:112px;display:grid;justify-items:center;align-content:space-between;text-align:center;font-size:14px;gap:4px;width:100%;position:relative}.c.on{border-color:var(--lm)}.c .im{width:100%;height:56px;object-fit:contain}.c small{color:var(--dm);font-size:13px;font-weight:600}.c .pr{color:var(--or)}
+.im{image-rendering:auto}.it{width:64px;height:64px;background-image:url(a/items.webp);background-size:500% 400%;border-radius:3px;flex:none}.c .it{width:56px;height:56px}.it canvas{width:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 4px;border-bottom:1px solid var(--ln);text-align:right;font-weight:600}th{color:var(--dm);font-size:13px}td:first-child,th:first-child{text-align:left}.up{color:#9ed36a}.dn2{color:var(--rd)}
+.tb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:12px}.tb button{padding:0 4px;font-size:15px}.tb .on{border-color:var(--or);color:var(--or)}
+#mp{position:relative;margin:-12px -16px 12px;height:min(38vh,330px);background:#121514;overflow:hidden}#mp canvas{width:100%;height:100%;display:block}#mp .st{position:absolute;left:12px;bottom:10px;background:#121413d9;padding:4px 9px;font-size:13px;font-weight:600}
+#sr{display:flex;gap:8px;margin-bottom:10px}#sr input{flex:1;min-height:48px;background:#0f1211;border:1px solid var(--ln);color:var(--tx);border-radius:4px;padding:0 13px;font:600 16px "IBM Plex Sans KR",sans-serif;user-select:text;-webkit-user-select:text}#sr input::placeholder{color:#a09e92}
+.ms{width:100%;text-align:left;display:flex;gap:11px;align-items:center;padding:11px 12px;margin-bottom:8px;min-height:74px}.ms.on{border-color:var(--lm);background:#2a3024}.ms b{display:block;font-size:17px}.ms span{font-weight:600}
+#md{position:fixed;inset:0;z-index:5;background:#0b0d0ce0;display:flex;align-items:flex-end;justify-content:center}#mb{width:100%;max-width:560px;max-height:92%;overflow-y:auto;touch-action:pan-y;background:var(--bg);border-top:3px solid var(--or);padding:18px 16px calc(var(--b) + 18px)}#mb h2{font-size:28px;margin-bottom:6px}#mb .g2{margin-top:12px}
+#ld{position:fixed;inset:0;z-index:9;background:var(--bg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(var(--b) + 46px)}#ld h1{font-size:clamp(46px,14vw,84px);letter-spacing:.01em}#ld p{font-weight:600;margin:8px 0 14px}#ld i{display:block;height:8px;background:#ffffff26}#ld b{display:block;height:100%;width:3%;background:var(--or);transition:width .25s}
+.fine{font-size:13px;color:var(--dm);line-height:1.5;margin-top:12px}.fine a{color:inherit}
+.pt{display:grid;grid-template-columns:1fr 40px 1fr;gap:8px;align-items:center;margin-bottom:8px}.pt>b{text-align:center;color:var(--dm)}.pt button{min-height:58px;font-size:14px;padding:6px}.pt .ok{border-color:var(--lm);color:var(--lm)}.pt .pm{border-color:#8a6126}.ps0{height:12px;background:#0f1211;margin-top:8px}.ps0 b{display:block;height:100%;background:var(--or)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln);font-weight:600}.sw button{min-width:78px}
+</style>
+<div id="ui" hidden><header id="hd"><h1 id="tt1"></h1><div id="rs"></div></header><main id="bd"></main><nav id="nv"></nav></div>
+<div id="md" hidden><div id="mb" role="dialog" aria-modal="true"></div></div>
+<div id="ld"><h1 class="f">AFTERGRID</h1><p id="lm" role="status">폐허가 된 우리 동네를 준비하는 중이에요</p><i><b id="lb"></b></i></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="js/icons.js"></script><script src="js/core.js"></script><script src="js/map.js"></script><script src="js/world.js"></script><script src="js/actors.js"></script><script src="js/data.js"></script><script src="js/fx.js"></script><script src="js/game.js"></script><script src="js/ui.js"></script>
+</body>
+</html>
