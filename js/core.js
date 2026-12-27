@@ -18,6 +18,8 @@ async function loadPack(n,cb){const j=await(await fetch('a/'+n+'.json')).json();
 const loadImg=n=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A[n.split('.')[0]]=i);i.onerror=()=>e(Error(n));i.src='a/'+n});
 
 /* ── 렌더러 ── */
+const GLOK=(()=>{try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return false;const e=c.getExtension('WEBGL_lose_context');e&&e.loseContext();return true}catch(e){return false}})();
+if(!GLOK){$('lm').textContent='이 브라우저에서는 3D(WebGL2)를 쓸 수 없어요. 크롬이나 사파리에서 링크를 직접 열어 주세요.';$('lb').parentNode.hidden=true;self.__noGL=true;throw Error('WebGL2 없음')}
 const ren=new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=true;
 T.ShaderChunk.normal_fragment_begin=T.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','');
