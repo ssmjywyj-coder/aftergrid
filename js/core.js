@@ -14,15 +14,17 @@ const jget=(u,ms=12000)=>fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout
 /* ── 자료 묶음 ── */
 const A={};                                                                                // 불러온 자료
 const b64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u};
-async function loadPack(n,cb){const j=await(await fetch('a/'+n+'.json?v=12280947')).json();cb&&cb();const st=new Blob([b64(j.b64)]).stream().pipeThrough(new DecompressionStream('gzip'));j.buf=await new Response(st).arrayBuffer();delete j.b64;A[n]=j;return j}
+async function loadPack(n,cb){const j=await(await fetch('a/'+n+'.json?v=12281415')).json();cb&&cb();const st=new Blob([b64(j.b64)]).stream().pipeThrough(new DecompressionStream('gzip'));j.buf=await new Response(st).arrayBuffer();delete j.b64;A[n]=j;return j}
 async function loadHero(){await loadPack('hero');A.heroP=A.hero;await loadImg('hero.webp')}
-async function loadVeh(){const j=await(await fetch('a/veh.json?v=12280947')).json();for(const k in j){const m=j[k];m.n=m.P.length/3;A['v_'+k]=m}}
-const loadImg=n=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A[n.split('.')[0]]=i);i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12280947'});
+async function loadVeh(){const j=await(await fetch('a/veh.json?v=12281415')).json();for(const k in j){const m=j[k];m.n=m.P.length/3;A['v_'+k]=m}}
+const loadImg=n=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A[n.split('.')[0]]=i);i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12281415'});
 
 /* ── 렌더러 ── */
 const GLOK=(()=>{try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return false;const e=c.getExtension('WEBGL_lose_context');e&&e.loseContext();return true}catch(e){return false}})();
-if(!GLOK){$('lm').textContent='이 브라우저에서는 3D(WebGL2)를 쓸 수 없어요. 크롬이나 사파리에서 링크를 직접 열어 주세요.';$('lb').parentNode.hidden=true;self.__noGL=true;throw Error('WebGL2 없음')}
-const ren=new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});
+/* WebGL2가 없으면: 안내 + 다시 시도 + 메뉴 미리보기(3D 없이 화면만). 그리기 함수만 빈 것으로 바꿔 게임 자료는 그대로 씀 */
+if(!GLOK){self.__noGL=true}
+const noRen=()=>new Proxy({shadowMap:{},capabilities:{getMaxAnisotropy:()=>1,isWebGL2:false},info:{render:{}},domElement:$('gl')},{get:(o,k)=>k in o?o[k]:k==='getClearColor'?c=>c:k==='getClearAlpha'?()=>0:()=>{},set:(o,k,v)=>(o[k]=v,true)});
+const ren=GLOK?new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'}):noRen();
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=true;
 T.ShaderChunk.normal_fragment_begin=T.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','');
 const scene=new T.Scene(),HAZE=new T.Color('#8d8b7c').convertSRGBToLinear();scene.background=HAZE;scene.fog=new T.Fog(HAZE.clone(),30,95);
