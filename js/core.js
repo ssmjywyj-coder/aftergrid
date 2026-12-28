@@ -14,13 +14,13 @@ const jget=(u,ms=12000)=>fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout
 /* ── 자료 묶음 ── */
 const A={};                                                                                // 불러온 자료
 /* 묶음 파일(.bin): [머리말 길이][머리말][gzip]. 글자로 바꾸지 않아서 작고 빨리 풀림 */
-let ldN=0,ldT=1;const VQ='?v=12282330',grab=async u=>{ldT++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const b=await r.arrayBuffer();ldN++;self.onLd&&onLd();return b};
+let ldN=0,ldT=1;const VQ='?v=12290040',grab=async u=>{ldT++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const b=await r.arrayBuffer();ldN++;self.onLd&&onLd();return b};
 async function loadPack(n){const b=await grab('a/'+n+'.bin'+VQ),l=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));j.buf=await new Response(new Blob([new Uint8Array(b,4+l)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();A[n]=j;return j}
 async function loadEnemy(){await Promise.all([loadPack('enemy'),loadPack('heli'),loadImg('en_h.webp'),loadImg('en_b.webp'),loadImg('heli_t.webp'),loadPack('props'),loadImg('vfx5.webp'),loadImg('vfx8.webp'),loadImg('shutter.webp'),loadProps()])}
-const loadProps=()=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A.propsT=i);i.onerror=()=>e(Error('props'));i.src='a/props.webp?v=12282330'});
+const loadProps=()=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A.propsT=i);i.onerror=()=>e(Error('props'));i.src='a/props.webp?v=12290040'});
 async function loadHero(){await loadPack('hero');A.heroP=A.hero;await loadImg('hero.webp')}
 async function loadVeh(){const j=JSON.parse(new TextDecoder().decode(await grab('a/veh.json'+VQ)));for(const k in j){const m=j[k];m.n=m.P.length/3;A['v_'+k]=m}}
-const loadImg=n=>new Promise((y,e)=>{ldT++;const i=new Image;i.onload=()=>{ldN++;self.onLd&&onLd();y(A[n.split('.')[0]]=i)};i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12282330'});
+const loadImg=n=>new Promise((y,e)=>{ldT++;const i=new Image;i.onload=()=>{ldN++;self.onLd&&onLd();y(A[n.split('.')[0]]=i)};i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12290040'});
 
 /* ── 렌더러 ── */
 const GLOK=(()=>{try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return false;const e=c.getExtension('WEBGL_lose_context');e&&e.loseContext();return true}catch(e){return false}})();

@@ -92,7 +92,7 @@ function modM(){if(G.mode==='play')G.mode='pause';fu();relJ();sv.tip.bench=1;con
 const guFit=()=>{};
 /* ── 금고: 바늘 맞추기 ── */
 /* ── 바로 쓰는 물건: 상황에 맞는 것이 칸에 올라오고, 한 번 누르면 씀. 길게 누르면 고르기 ── */
-const LTX={bandage:'바로 체력 +25',ration:'15초 동안 체력 +45',food:'체력 +15',water:'15초 동안 안 지침',plate:'피해 35 막기',shock:'주변 적 4초 감전',toolkit:'30초 동안 총 40% 강화',radio:'탄약·무기 상자 부르기',key:'금고·잠긴 문 바로 열기',medkit:'체력 +55',antidote:'감염 치료',grenade:'넓게 폭발',flash:'적 4초 멈춤',lure:'적 끌어모으기',smoke:'적이 나를 놓침',flare:'바닥에 불',turret:'25초 자동 사격',heli_fuel:'헬기 다시 타기'};
+const LTX={bandage:'바로 체력 +25',ration:'15초 동안 체력 +25',food:'체력 +15',water:'15초 동안 안 지침',plate:'피해 35 막기',shock:'주변 적 4초 감전',toolkit:'30초 동안 총 40% 강화',radio:'탄약·무기 상자 부르기',key:'금고·잠긴 문 바로 열기',medkit:'체력 +55',antidote:'감염 치료',grenade:'넓게 폭발',flash:'적 4초 멈춤',lure:'적 끌어모으기',smoke:'적이 나를 놓침',flare:'바닥에 불',turret:'25초 자동 사격',heli_fuel:'헬기 다시 타기'};
 const USE7={
  bandage:()=>{if(P.hp>=P.mx)return'체력이 가득해요';P.hp=min(P.mx,P.hp+25);glow7();return 1},
  food:()=>{if(P.hp>=P.mx)return'체력이 가득해요';P.hp=min(P.mx,P.hp+15);glow7();return 1},
@@ -106,9 +106,9 @@ const glow7=()=>{snd('pick',.7);for(let i=0;i<3;i++)FXA.add('Heal_Glow',P.x+rr(-
 function use7(k){if(!G||HV||P.fall||!USE7[k]||!(G.bag[k]>0))return;const r=USE7[k]();if(r!==1)return toast(r);G.bag[k]--;if(G.got[k])G.got[k]=min(G.got[k],G.bag[k]);vib(18);toast(`${ITEM[k][0]} · ${LTX[k]}`);hudAll()}
 /* 버튼 없이 필요한 순간에 저절로 씀 */
 function auto7(){if(HV||P.fall||G.mode!=='play')return;const h=k=>G.bag[k]>0,w=P.hp/P.mx;if(G.t<(G.a7||0))return;let k='';
- if(h('plate')&&!(P.plate>0)&&w<.85&&near7(3)>0)k='plate';else if(h('shock')&&near7(3)>6)k='shock';else if(w<.55&&h('ration')&&!(P.hot>0))k='ration';else if(w<.4&&h('bandage'))k='bandage';else if(w<.7&&h('food'))k='food';else if(P.st<12&&h('water')&&!(P.wet>0))k='water';else if(h('toolkit')&&!(G.gunB>0)&&near7(9)>8&&!P.mm)k='toolkit';else if(h('radio')){const c=curW(),a=WCLS[WF(c).c].am;if((P.mag[c]||0)+resv(c,a)<6)k='radio'}
+ if(h('plate')&&!(P.plate>0)&&w<.85&&near7(3)>0)k='plate';else if(h('shock')&&near7(3)>6)k='shock';else if(w<.35&&!near7(4)&&h('ration')&&!(P.hot>0))k='ration';else if(P.st<12&&h('water')&&!(P.wet>0))k='water';else if(h('toolkit')&&!(G.gunB>0)&&near7(9)>8&&!P.mm)k='toolkit';else if(h('radio')){const c=curW(),a=WCLS[WF(c).c].am;if((P.mag[c]||0)+resv(c,a)<6)k='radio'}
  if(k){G.a7=G.t+2.5;use7(k)}}
-function buff7(dt){if(P.hot>0){P.hot-=dt;P.hp=min(P.mx,P.hp+dt*3)}if(P.wet>0){P.wet-=dt;P.st=100}if(G.gunB>0)G.gunB-=dt;}
+function buff7(dt){if(P.hot>0){P.hot-=dt;P.hp=min(P.mx,P.hp+dt*1.7)}if(P.wet>0){P.wet-=dt;P.st=100}if(G.gunB>0)G.gunB-=dt;}
 function itemM7(){G.mode='pause';fu();relJ();const back=()=>{closeM();G.mode='play'},b=modal('<h2>물건 쓰기</h2><p class="d">누르면 바로 써요.</p>',[['닫기',back]]),L=Object.keys(USE7).filter(k=>G.bag[k]>0);if(!L.length)b.insertBefore(el('p','d','가진 물건이 없어요. 상가와 차를 수색해 보세요.'),b.lastChild);for(const k of L){const q=el('button','ms');q.innerHTML=`${art(k,'s')}<span class="g"><b>${ITEM[k][0]} ${G.bag[k]}개</b><span class="d">${LTX[k]}</span></span>`;q.onclick=()=>{back();use7(k)};b.insertBefore(q,b.lastChild)}}
 /* 만능열쇠: 가지고 있으면 저절로 씀 */
 const key7=()=>{if(!(G.bag.key>0))return false;G.bag.key--;snd('cock',1);toast('만능열쇠로 열었어요');return true};
