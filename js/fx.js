@@ -13,7 +13,7 @@ let FX5=null;class Strip5{constructor(tex){const M=this.M=40,g=new T.InstancedBu
   tick(dt){this.L=this.L.filter(e=>(e.t+=dt)<e.d);let i=0;for(const e of this.L){if(e.mz&&P&&G&&!P.fall){const m=muzzle();e.x=m[0];e.y=m[1];e.z=m[2]}this.p.array.set([e.x,e.y,e.z,e.s],i*4);this.q.array.set([e.r,min(7,floor(e.t/e.d*8)),e.r===1?.75:1.7,0],i*4);this.c.array.set([e.dx,e.dz,e.w,e.fl],i*4);i++}this.g.instanceCount=i;this.o.visible=i>0;this.p.needsUpdate=this.q.needsUpdate=this.c.needsUpdate=true}
   move(dx,dz){for(const e of this.L){e.x-=dx;e.z-=dz}}}
 /* 바닥 자국 */
-let BLM,bli=0;const BLN=90,dm=new T.Object3D,m0=new T.Matrix4;
+let BLM,bli=0;const BLN=150,dm=new T.Object3D,m0=new T.Matrix4;
 /* 공격 예고 */
 const TG={};function initFx(){const mk=add=>{const t=new T.Texture(A.vfx);t.needsUpdate=true;t.minFilter=T.LinearMipmapLinearFilter;return new Sprites(t,add)};FXA=mk(true);FXB=mk(false);{const t=new T.Texture(A.vfx5);t.needsUpdate=true;FX5=new Strip5(t)}
   const[c,x]=cv(128);x.fillStyle='#fff';for(let i=0;i<46;i++){const a=rr(0,6.3),d=Math.random()**1.7*54;x.globalAlpha=rr(.5,1);x.beginPath();x.arc(64+cos(a)*d,64+sin(a)*d,max(1,20*(1-d/60)*rr(.5,1.2)),0,7);x.fill()}
@@ -22,9 +22,9 @@ const TG={};function initFx(){const mk=add=>{const t=new T.Texture(A.vfx);t.need
   TG.circle=tm(new T.PlaneGeometry(2,2).rotateX(-PI/2),0);const L=new T.PlaneGeometry(1,1);L.translate(0,.5,0);L.rotateX(PI/2);TG.line=tm(L,1);const K=new T.PlaneGeometry(2,1);K.translate(0,.5,0);K.rotateX(PI/2);TG.cone=tm(K,2);for(const k in TG)TGP[k]=[TG[k]]}
 /* 여러 적이 동시에 예고할 수 있게 표시를 나눠 씀 */
 const TGP={},tgGet=k=>{const L=TGP[k];let m=L.find(q=>!q.visible);if(!m&&L.length<4){m=TG[k].clone();m.material=TG[k].material.clone();scene.add(m);L.push(m)}return m||L[0]},tgAll=f=>{for(const k in TGP)TGP[k].forEach(f)};
-const stain=(x,z,s)=>{if(!sv.op.blood)return;dm.position.set(x,gy(x,z)+.012,z);dm.rotation.set(0,rr(0,6),0);dm.scale.set(s,1,s*rr(.6,1));dm.updateMatrix();BLM.setMatrixAt(bli=(bli+1)%BLN,dm.matrix);BLM.instanceMatrix.needsUpdate=true};
-const blood=(x,y,z,vx,vz,n=1)=>{const c=sv.op.blood?[.42,.05,.035]:[.4,.38,.33];for(let i=0;i<n;i++)FXB.add('Impact_Concrete',x+rr(-.1,.1),y+rr(-.1,.1),z+rr(-.1,.1),rr(.5,.85),{c,d:.34,vx:vx*1.6,vz:vz*1.6,vy:.5})};
-const dust=(x,z,s=1,n=1)=>{for(let i=0;i<n;i++)FXB.add('GroundDust',x+rr(-.3,.3)*n*.5,gy(x,z)+.25,z+rr(-.3,.3)*n*.5,s*rr(.8,1.2),{c:[.62,.55,.44],a:.7,d:.7})};
+const stain=(x,z,s)=>{if(!sv.op.blood)return;if(BLM.userData.ce)return stain8(x,z,s);dm.position.set(x,gy(x,z)+.012,z);dm.rotation.set(0,rr(0,6),0);dm.scale.set(s,1,s*rr(.6,1));dm.updateMatrix();BLM.setMatrixAt(bli=(bli+1)%BLN,dm.matrix);BLM.instanceMatrix.needsUpdate=true};
+const blood=(x,y,z,vx,vz,n=1)=>{if(FX8)return blood8(x,y,z,vx,vz,n);const c=sv.op.blood?[.42,.05,.035]:[.4,.38,.33];for(let i=0;i<n;i++)FXB.add('Impact_Concrete',x+rr(-.1,.1),y+rr(-.1,.1),z+rr(-.1,.1),rr(.5,.85),{c,d:.34,vx:vx*1.6,vz:vz*1.6,vy:.5})};
+const dust=(x,z,s=1,n=1)=>{if(FX8)return dust8(x,z,s,n);for(let i=0;i<n;i++)FXB.add('GroundDust',x+rr(-.3,.3)*n*.5,gy(x,z)+.25,z+rr(-.3,.3)*n*.5,s*rr(.8,1.2),{c:[.62,.55,.44],a:.7,d:.7})};
 /* ── 소리: 첫 영상의 특징(묵직한 저음, 날카로운 시작, 긴 울림, 조용한 바람과 신음)을 재현해 직접 합성 ── */
 let AC=null,OUT,SFX={},windG,rainG,lastV=0;const SRt=32000;
 const mkBuf=(sec,fn)=>{const n=floor(sec*SRt),b=AC.createBuffer(1,n,SRt),d=b.getChannelData(0);fn(d,n);let m=0;for(let i=0;i<n;i++)m=max(m,abs(d[i]));if(m)for(let i=0;i<n;i++)d[i]/=m;for(let i=0;i<200;i++)d[n-1-i]*=i/200;return b};
@@ -47,7 +47,7 @@ function initSound(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||w
   bgmLoad();const go=()=>{const f=Q.shift();if(f){try{f()}catch(e){console.warn(e)}setTimeout(go,4)}};go()}
 /* ── 배경음악: 직접 작곡한 세 겹(쓸쓸한 기타 · 전투 북과 첼로 · 보스)을 같은 박자로 틀어 두고 상황에 따라 섞음 ── */
 const BGM={g:{},on:0,f:0,b:0,hold:0,VOL:.62};
-async function bgmLoad(){if(BGM.on||!AC)return;BGM.on=1;const go=async L=>{const B=await Promise.all(L.map(async k=>{const r=await fetch(`a/bgm_${k}.mp3?v=12282030`);if(!r.ok)throw 0;const d=await r.arrayBuffer();return new Promise((y,n)=>AC.decodeAudioData(d,y,n))}));const t0=BGM.t0||(BGM.t0=AC.currentTime+.15);L.forEach((k,i)=>{const s=AC.createBufferSource(),g=BGM.g[k]=AC.createGain();s.buffer=B[i];s.loop=true;s.loopStart=.2;s.loopEnd=48.2;g.gain.value=0;s.connect(g).connect(BGM.out);const w=max(AC.currentTime+.05,t0);s.start(w,.2+(w-t0)%48)})};
+async function bgmLoad(){if(BGM.on||!AC)return;BGM.on=1;const go=async L=>{const B=await Promise.all(L.map(async k=>{const r=await fetch(`a/bgm_${k}.mp3?v=12282330`);if(!r.ok)throw 0;const d=await r.arrayBuffer();return new Promise((y,n)=>AC.decodeAudioData(d,y,n))}));const t0=BGM.t0||(BGM.t0=AC.currentTime+.15);L.forEach((k,i)=>{const s=AC.createBufferSource(),g=BGM.g[k]=AC.createGain();s.buffer=B[i];s.loop=true;s.loopStart=.2;s.loopEnd=48.2;g.gain.value=0;s.connect(g).connect(BGM.out);const w=max(AC.currentTime+.05,t0);s.start(w,.2+(w-t0)%48)})};
   BGM.out=AC.createGain();BGM.out.gain.value=sv.op.bgm?BGM.VOL:0;BGM.out.connect(OUT);try{await go(['calm']);bgmTick();await go(['fight','boss'])}catch(e){console.warn('bgm',e)}}
 function bgmSet(k,v,s){const g=BGM.g[k];if(g&&AC)g.gain.setTargetAtTime(v,AC.currentTime,s)}
 function bgmTick(){if(!AC||!BGM.on)return;const play=G&&P&&!P.fall&&G.mode!=='over',pz=G&&G.mode==='pause';let n=0,big=0;if(play)for(const e of ac){const d=hypot(e.x-P.x,e.z-P.z);if(d<5)n++;if(e.big&&d<20)big=1}

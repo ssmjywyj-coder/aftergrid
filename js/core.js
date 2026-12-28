@@ -14,13 +14,13 @@ const jget=(u,ms=12000)=>fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout
 /* ── 자료 묶음 ── */
 const A={};                                                                                // 불러온 자료
 /* 묶음 파일(.bin): [머리말 길이][머리말][gzip]. 글자로 바꾸지 않아서 작고 빨리 풀림 */
-let ldN=0,ldT=1;const VQ='?v=12282030',grab=async u=>{ldT++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const b=await r.arrayBuffer();ldN++;self.onLd&&onLd();return b};
+let ldN=0,ldT=1;const VQ='?v=12282330',grab=async u=>{ldT++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const b=await r.arrayBuffer();ldN++;self.onLd&&onLd();return b};
 async function loadPack(n){const b=await grab('a/'+n+'.bin'+VQ),l=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));j.buf=await new Response(new Blob([new Uint8Array(b,4+l)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();A[n]=j;return j}
-async function loadEnemy(){await Promise.all([loadPack('enemy'),loadPack('heli'),loadImg('en_h.webp'),loadImg('en_b.webp'),loadImg('heli_t.webp'),loadPack('props'),loadImg('vfx5.webp'),loadImg('shutter.webp'),loadProps()])}
-const loadProps=()=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A.propsT=i);i.onerror=()=>e(Error('props'));i.src='a/props.webp?v=12282030'});
+async function loadEnemy(){await Promise.all([loadPack('enemy'),loadPack('heli'),loadImg('en_h.webp'),loadImg('en_b.webp'),loadImg('heli_t.webp'),loadPack('props'),loadImg('vfx5.webp'),loadImg('vfx8.webp'),loadImg('shutter.webp'),loadProps()])}
+const loadProps=()=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A.propsT=i);i.onerror=()=>e(Error('props'));i.src='a/props.webp?v=12282330'});
 async function loadHero(){await loadPack('hero');A.heroP=A.hero;await loadImg('hero.webp')}
 async function loadVeh(){const j=JSON.parse(new TextDecoder().decode(await grab('a/veh.json'+VQ)));for(const k in j){const m=j[k];m.n=m.P.length/3;A['v_'+k]=m}}
-const loadImg=n=>new Promise((y,e)=>{ldT++;const i=new Image;i.onload=()=>{ldN++;self.onLd&&onLd();y(A[n.split('.')[0]]=i)};i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12282030'});
+const loadImg=n=>new Promise((y,e)=>{ldT++;const i=new Image;i.onload=()=>{ldN++;self.onLd&&onLd();y(A[n.split('.')[0]]=i)};i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12282330'});
 
 /* ── 렌더러 ── */
 const GLOK=(()=>{try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return false;const e=c.getExtension('WEBGL_lose_context');e&&e.loseContext();return true}catch(e){return false}})();
@@ -32,7 +32,7 @@ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.a
 T.ShaderChunk.normal_fragment_begin=T.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','');
 const scene=new T.Scene(),HAZE=new T.Color('#8d8b7c').convertSRGBToLinear();scene.background=HAZE;scene.fog=new T.Fog(HAZE.clone(),30,95);
 const cam=new T.PerspectiveCamera(34,1,4,190);
-const sun=new T.DirectionalLight('#fff0da',2.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:29,bottom:-22,near:5,far:110});sun.shadow.bias=-.0011;sun.shadow.normalBias=.03;
+const sun=new T.DirectionalLight('#fff0da',2.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-29,right:29,top:34,bottom:-25,near:5,far:110});sun.shadow.bias=-.0011;sun.shadow.normalBias=.03;
 const hemi=new T.HemisphereLight('#aab8cc','#5e564a',.62),torch=new T.PointLight('#ffd3a0',0,12,1.6),flash=new T.PointLight('#ff9a42',0,9,1.5);scene.add(sun,sun.target,hemi,torch,flash);
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const LAYS=[2.6,1.6,.5,3,3,1.6,2.4,2.4,1.4,2.7,3,1.6];                                     // 재질별 무늬 한 칸 크기(m)
@@ -77,7 +77,7 @@ const qS=new T.Scene,qC=new T.OrthographicCamera(-1,1,1,-1,0,1),qM=new T.Mesh(ne
 const QV='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',QB='float d=abs(v.y-.5);float k=smoothstep(.24,.54,d);vec3 c=vec3(0.);float s=0.;for(int i=-5;i<=5;i++){float x=float(i)/5.;float w=1.-.7*x*x;c+=min(texture2D(t,v+px*x*k).rgb,vec3(3.))*w;s+=w;}c/=s;';
 const mB=new T.ShaderMaterial({uniforms:{t:{value:null},px:{value:new T.Vector2}},vertexShader:QV,depthTest:false,fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 px;void main(){${QB}gl_FragColor=vec4(c,1.);}`});
 const mO=new T.ShaderMaterial({uniforms:{t:{value:null},px:{value:new T.Vector2},time:{value:0},hurt:{value:0},sat:{value:1}},vertexShader:QV,depthTest:false,fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float time,hurt,sat;vec3 ac(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){${QB}c=ac(c*1.0);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.80*sat);c=mix(c,c*c*(3.-2.*c),.34);c*=mix(vec3(.97,1.,1.03),vec3(1.0,.978,.955),l);vec2 q=v-.5;float vg=dot(q,q);c*=1.-vg*.75;c=mix(c,vec3(.45,.05,.03),clamp(vg*2.4,0.,1.)*hurt*.5);c+=(fract(sin(dot(v*917.+time,vec2(12.98,78.2)))*43758.5)-.5)*.03;gl_FragColor=vec4(c,1.);}`});
+void main(){${QB}c=ac(c*.86);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.96*sat);c=mix(c,c*c*(3.-2.*c),.40);c*=mix(vec3(.97,1.,1.03),vec3(1.0,.978,.955),l);vec2 q=v-.5;float vg=dot(q,q);c*=1.-vg*.5;c=mix(c,vec3(.45,.05,.03),clamp(vg*2.4,0.,1.)*hurt*.5);c+=(fract(sin(dot(v*917.+time,vec2(12.98,78.2)))*43758.5)-.5)*.03;gl_FragColor=vec4(c,1.);}`});
 function resize(){VW=innerWidth;VH=innerHeight;ren.setPixelRatio(DPR);ren.setSize(VW,VH,false);const w=floor(VW*DPR),h=floor(VH*DPR);RT1&&RT1.dispose();RT2&&RT2.dispose();RT1=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:DPR>1.2?2:4});RT2=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:false});cam.aspect=VW/VH;cam.updateProjectionMatrix();mB.uniforms.px.value.set(.0075*h/w,0);mO.uniforms.px.value.set(0,.0075)}
 let shF=0;function draw(t){mO.uniforms.time.value=t%10;/* 무리가 많을 때 그림자는 두 번에 한 번만 다시 그림 */const mny=typeof ac!=='undefined'&&G&&ac.length>45;ren.shadowMap.autoUpdate=!mny||(shF^=1)===1;ren.setRenderTarget(RT1);ren.render(scene,cam);const a=true;ren.shadowMap.autoUpdate=false;mB.uniforms.t.value=RT1.texture;qM.material=mB;ren.setRenderTarget(RT2);ren.render(qS,qC);mO.uniforms.t.value=RT2.texture;qM.material=mO;ren.setRenderTarget(null);ren.render(qS,qC);ren.shadowMap.autoUpdate=a}
 

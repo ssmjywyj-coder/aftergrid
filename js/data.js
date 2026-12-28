@@ -49,7 +49,7 @@ const PAY=!self.NAT;
 const save=()=>{try{const j=JSON.stringify(sv);localStorage.setItem('aftergrid',j);self.NAT&&NAT.keep(j)}catch(e){}};
 /* 장착 효과 합계 */
 /* 방진 마스크는 누구나 기본으로 하나 가짐 (독가스용) */
-if(sv.op.bgm===undefined)sv.op.bgm=1;if(!Object.keys(sv.gear).some(k=>GEAR[k]&&GEAR[k][1]==='Face')){sv.gear.GEAR_Mask_Dust=1;save()}
+if(sv.op.night===undefined)sv.op.night=0;if(sv.op.bgm===undefined)sv.op.bgm=1;if(!Object.keys(sv.gear).some(k=>GEAR[k]&&GEAR[k][1]==='Face')){sv.gear.GEAR_Mask_Dust=1;save()}
 if(!sv.hv){if(sv.ch==='Ranger')sv.ch='Hero';sv.hv=1}
 function stats(wear=sv.wear,ch=sv.ch){const s={cap:12,med:3,armor:0,kg:2.5,move:0,roll:0,drain:0,regen:0,hand:0,act:0,inf:0,env:0,heal:0,loot:0,terr:0,wetr:0};for(const k in wear){const id=wear[k];if(id&&sv.gear[id]){const g=gearStat(id,sv.gear[id]);for(const q in g)s[q]=+(s[q]+g[q]).toFixed(2)}}if(sv.eq.b)s.kg+=3.2;s.kg=+s.kg.toFixed(1);s.armor=max(0,s.armor);s.hp=100+(sv.base.med-1)*8;return s}
 const give=(o,to=sv)=>{for(const k in o){if(k==='gear'){sv.gear[o.gear]?sv.res.parts+=15:sv.gear[o.gear]=1}else if(k==='wp')sv.wp[o.wp]=sv.wp[o.wp]||1;else if(k==='ml')sv.ml[o.ml]=sv.ml[o.ml]||1;else if(k in sv.res)sv.res[k]+=o[k];else sv.st[k]=(sv.st[k]||0)+o[k]}save()};
