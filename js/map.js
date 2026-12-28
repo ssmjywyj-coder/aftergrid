@@ -42,7 +42,7 @@ const bb=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=min(a,q[0]);c=max
 async function openReal(lat,lon){
   const wxp=loadWx(lat,lon),tj=await(await jget('https://tiles.openfreemap.org/planet')).json(),[tx,ty]=toTile(lat,lon);
   const s={real:true,lat,lon,url:tj.tiles[0],tx,ty,m:40075016.7*cos(lat*PI/180)/2**Z,tiles:new Map,dens:new Map,st:null,title:'',sub:'',geoAt:0};
-  await fetchTiles(s,0,0);await askName(s,0,0);if(!s.title){const p=[...s.tiles.values()].flatMap(t=>t.places).sort((a,b)=>hypot(...a.q)-hypot(...b.q))[0];s.title=p?p.n:'우리 동네'}
+  await Promise.all([fetchTiles(s,0,0),askName(s,0,0)]);if(!s.title){const p=[...s.tiles.values()].flatMap(t=>t.places).sort((a,b)=>hypot(...a.q)-hypot(...b.q))[0];s.title=p?p.n:'우리 동네'}
   s.wx=await wxp;return s}
 async function fetchTiles(s,ox,oz){if(!s.real)return;const r=(RAD+45)/s.m,cx=s.tx+ox/s.m,cy=s.ty+oz/s.m,J=[];
   for(let x=floor(cx-r);x<=floor(cx+r);x++)for(let y=floor(cy-r);y<=floor(cy+r);y++){const k=x+'_'+y;if(!s.tiles.has(k))J.push(jget(s.url.replace('{z}',Z).replace('{x}',x).replace('{y}',y)).then(r=>r.arrayBuffer()).then(b=>s.tiles.set(k,parseTile(s,k,x,y,readTile(b,TL)))))}
