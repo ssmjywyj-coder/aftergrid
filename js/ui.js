@@ -95,7 +95,7 @@ const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;let locS='',bu
 const status=s=>{locS=s;const e=$('lc');if(e)e.textContent=s;const l=$('lm');if(l)l.textContent=s};
 /* 위치·검색 */
 const framed=(()=>{try{return self!==top}catch(e){return true}})(),canGps=!!self.NAT||!framed&&isSecureContext&&'geolocation'in navigator;
-async function go(s,msg){await READY;S=s;const M=sliceMap(s,0,0);if(!M.roads.length)throw Error('noroad');s.keepA=0;build(M);msK='';status(msg);menuReady();refreshZone().then(()=>{zoneDraw();if(UIfull&&tab==='base'&&!uiStk.length&&!$('ui').hidden&&$('lau').hidden)uiKeep()});if(wantS){wantS=0;setTimeout(()=>{if(!G&&$('zon').hidden&&$('lau').hidden)start()},60)}}
+async function go(s,msg){await READY;S=s;const M=sliceMap(s,0,0);if(!M.roads.length)throw Error('noroad');s.keepA=0;build(M);msK='';{const w=s.real?whereTx(0,0):'';status(w&&!/근처$/.test(w)||/역|시장|공원/.test(w)?`${w}예요. ${String(msg||'').replace(/^검색한 동네예요\. /,'')}`.replace('m예요','m예요'):msg)}menuReady();refreshZone().then(()=>{zoneDraw();if(UIfull&&tab==='base'&&!uiStk.length&&!$('ui').hidden&&$('lau').hidden)uiKeep()});if(wantS){wantS=0;setTimeout(()=>{if(!G&&$('zon').hidden&&$('lau').hidden)start()},60)}}
 const noGL=()=>modal('<h2>이 브라우저에서는 탐색을 못 해요</h2><p>3D 화면(WebGL2)이 꺼져 있어서 메뉴만 볼 수 있어요. 크롬이나 사파리에서 링크를 직접 열면 플레이할 수 있어요.</p>',[['다시 확인',()=>location.reload(),'or'],['닫기',closeM]]);
 function menuReady(){P||(P={row:0,s:stats(),hp:100,mx:100,x:W.st.x,z:W.st.z,hit:0,sp:0,yaw:0,aimT:0,inf:0});if(!$('ui').hidden&&!uiStk.length&&(tab==='map'||tab==='base'))openUI(tab)}
 /* 위치: 빠른 방법 먼저, 안 되면 정밀 GPS로 한 번 더 */

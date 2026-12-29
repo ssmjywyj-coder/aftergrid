@@ -53,7 +53,7 @@ function parseTile(s,k,x,y,l){const W=q=>[(x+q[0]-s.tx)*s.m,(y+q[1]-s.ty)*s.m],o
   for(const f of l.building||[])for(const g of f.rings){const a=area(g);if(a<=0)continue;const p=g.map(W),b=bb(p),A=area(p);if(A<14)continue;const c=[(b[0]+b[2])/2,(b[1]+b[3])/2],d=floor(c[0]/DC)+'_'+floor(c[1]/DC);seed=hash2(p[0][0],p[0][1]);o.bld.push({p,b,c,h:clamp(+f.pr.render_height||R(6,12),3.4,17)});s.dens.set(d,(s.dens.get(d)||0)+A)}
   for(const f of l.landuse||[])if(USE[f.pr.class])for(const g of f.rings)if(area(g)>0){const p=g.map(W);o.use.push({p,b:bb(p),k:USE[f.pr.class]})}
   for(const n of['park','landcover','landuse'])for(const f of l[n]||[]){if(n==='landuse'&&!['cemetery','pitch','playground'].includes(f.pr.class))continue;if(n==='landcover'&&!['grass','wood','farmland'].includes(f.pr.class))continue;for(const g of f.rings)if(area(g)>0){const p=g.map(W);o.green.push({p,b:bb(p)})}}
-  for(const f of l.poi||[]){const m=o.marks.length<260&&readMark(f,W);if(m)o.marks.push(m);const k=poiKind(f.pr);if(k&&f.rings[0]&&o.poi.length<400){const q=W(f.rings[0][0]);o.poi.push([q[0],q[1],k])}}
+  for(const f of l.poi||[]){const m=o.marks.length<700&&readMark(f,W);if(m)o.marks.push(m);const k=poiKind(f.pr);if(k&&f.rings[0]&&o.poi.length<400){const q=W(f.rings[0][0]);o.poi.push([q[0],q[1],k])}}
   for(const f of l.place||[])if(f.pr.name&&f.rings[0])o.places.push({n:String(f.pr['name:ko']||f.pr.name),q:W(f.rings[0][0])});return o}
 const toLL=(s,x,z)=>[s.lat-z/111319.5,s.lon+x/(s.m*2**Z)*360];
 // 동네 이름 (좌표는 약 100m 단위로 뭉뚱그려서 물어봄)
