@@ -50,8 +50,8 @@ async function fetchTiles(s,ox,oz){if(!s.real)return;const r=(RAD+45)/s.m,cx=s.t
 function parseTile(s,k,x,y,l){const W=q=>[(x+q[0]-s.tx)*s.m,(y+q[1]-s.ty)*s.m],o={roads:[],names:[],bld:[],green:[],places:[],use:[],poi:[],marks:[]};
   (l.transportation||[]).forEach((f,i)=>{let w=WID[f.pr.class];if(!w||f.type!==2||f.pr.brunnel==='tunnel')return;if(f.pr.oneway&&w>10)w*=.6;f.rings.forEach((g,j)=>{const p=g.map(W);o.roads.push({p,b:bb(p),w,one:!!f.pr.oneway,key:hash(k+i+'.'+j)})})});
   for(const f of l.transportation_name||[])if(f.pr.name)for(const g of f.rings){const p=g.map(W);o.names.push({name:String(f.pr['name:ko']||f.pr.name),p,b:bb(p)})}
-  for(const f of l.building||[])for(const g of f.rings){const a=area(g);if(a<=0)continue;const p=g.map(W),b=bb(p),A=area(p);if(A<14)continue;const c=[(b[0]+b[2])/2,(b[1]+b[3])/2],d=floor(c[0]/DC)+'_'+floor(c[1]/DC);seed=hash2(p[0][0],p[0][1]);o.bld.push({p,b,c,h:clamp(+f.pr.render_height||R(6,12),3.4,17)});s.dens.set(d,(s.dens.get(d)||0)+A)}
-  for(const f of l.landuse||[])if(USE[f.pr.class])for(const g of f.rings)if(area(g)>0){const p=g.map(W);o.use.push({p,b:bb(p),k:USE[f.pr.class]})}
+  for(const f of l.building||[])for(const g of f.rings){const a=area(g);if(a<=0)continue;const p=g.map(W),b=bb(p),A=area(p);if(A<14)continue;const c=[(b[0]+b[2])/2,(b[1]+b[3])/2],d=floor(c[0]/DC)+'_'+floor(c[1]/DC);seed=hash2(p[0][0],p[0][1]);{/* 실제 높이. 무료 지도는 높이를 모르면 5로 적으므로 그때는 '모름'으로 두고 모양으로 어림함 */const rh=+f.pr.render_height||0,kn=rh>0&&abs(rh-5)>.02;o.bld.push({p,b,c,kn,h:clamp(kn?rh:R(6,12),3.4,64)})}s.dens.set(d,(s.dens.get(d)||0)+A)}
+  for(const f of l.landuse||[])if(USE[f.pr.class])for(const g of f.rings)if(area(g)>0){const p=g.map(W);o.use.push({p,b:bb(p),k:USE[f.pr.class],c:f.pr.class})}
   for(const n of['park','landcover','landuse'])for(const f of l[n]||[]){if(n==='landuse'&&!['cemetery','pitch','playground'].includes(f.pr.class))continue;if(n==='landcover'&&!['grass','wood','farmland'].includes(f.pr.class))continue;for(const g of f.rings)if(area(g)>0){const p=g.map(W);o.green.push({p,b:bb(p)})}}
   for(const f of l.poi||[]){const m=o.marks.length<700&&readMark(f,W);if(m)o.marks.push(m);const k=poiKind(f.pr);if(k&&f.rings[0]&&o.poi.length<400){const q=W(f.rings[0][0]);o.poi.push([q[0],q[1],k])}}
   for(const f of l.place||[])if(f.pr.name&&f.rings[0])o.places.push({n:String(f.pr['name:ko']||f.pr.name),q:W(f.rings[0][0])});return o}
@@ -68,7 +68,7 @@ function sliceMap(s,ox,oz){                       // (ox,oz)를 가운데로 하
   const M={roads:[],bld:[],green:[],names:[],use:[],poi:[],real:s.real,ox,oz,title:s.title,sub:s.sub},L=RAD+40,hit=b=>b[0]<ox+L&&b[2]>ox-L&&b[1]<oz+L&&b[3]>oz-L,mv=p=>p.map(q=>[q[0]-ox,q[1]-oz]);
   const add=(p,s0,w,one,key)=>cutLine(p,s0,ox,oz,(pts,a)=>M.roads.push({pts,s0:a,w,one,key}));
   if(!s.real){townSlice(s,ox,oz,M,add,mv);return M}
-  for(const t of s.tiles.values()){for(const q of t.poi){const x=q[0]-ox,z=q[1]-oz;if(hypot(x,z)<RAD+10)M.poi.push({x,z,k:q[2]})}for(const r of t.roads)if(hit(r.b))add(r.p,0,r.w,r.one,r.key);for(const n of t.names)if(hit(n.b))M.names.push({name:n.name,pts:mv(n.p)});for(const g of t.green)if(hit(g.b))M.green.push(mv(g.p));for(const u of t.use)if(hit(u.b))M.use.push({p:mv(u.p),k:u.k});for(const b of t.bld)if(hypot(b.c[0]-ox,b.c[1]-oz)<RAD+25)M.bld.push({poly:mv(b.p),h:b.h})}
+  for(const t of s.tiles.values()){for(const q of t.poi){const x=q[0]-ox,z=q[1]-oz;if(hypot(x,z)<RAD+10)M.poi.push({x,z,k:q[2]})}for(const r of t.roads)if(hit(r.b))add(r.p,0,r.w,r.one,r.key);for(const n of t.names)if(hit(n.b))M.names.push({name:n.name,pts:mv(n.p)});for(const g of t.green)if(hit(g.b))M.green.push(mv(g.p));for(const u of t.use)if(hit(u.b))M.use.push({p:mv(u.p),k:u.k,c:u.c});for(const b of t.bld)if(hypot(b.c[0]-ox,b.c[1]-oz)<RAD+25)M.bld.push({poly:mv(b.p),h:b.h,kn:b.kn})}
   return M}
 
 /* ───────── 지도: 예시 동네 (끝없이 이어짐) ───────── */
