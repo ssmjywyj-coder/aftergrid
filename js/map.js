@@ -39,11 +39,16 @@ async function loadWx(lat,lon){const w={k:'clear',night:isNight(lat,lon),temp:nu
 let S=null;
 const TL=['poi','transportation','transportation_name','building','park','landcover','landuse','water','place'],DC=160,USE={residential:'Residential',suburb:'Residential',neighbourhood:'Residential',commercial:'Urban',retail:'Commercial',industrial:'Industrial',garages:'Industrial',railway:'Industrial',school:'Public',university:'Public',college:'Public',kindergarten:'Public',hospital:'Public',military:'Industrial',quarter:'Residential'};
 const bb=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=min(a,q[0]);c=max(c,q[0]);b=min(b,q[1]);d=max(d,q[1])}return[a,b,c,d]};
+/* 지도 주소는 하루에 한 번만 물어봄 */
+let TJ=null;const tileUrl=(re)=>TJ&&!re?TJ:TJ=(async()=>{const k='lh_tile';if(!re)try{const q=JSON.parse(localStorage.getItem(k));if(q&&Date.now()-q.t<864e5&&/^https:\/\/tiles\.openfreemap\.org\//.test(q.u))return q.u}catch(e){}const u=(await(await jget('https://tiles.openfreemap.org/planet')).json()).tiles[0];try{localStorage.setItem(k,JSON.stringify({u,t:Date.now()}))}catch(e){}return u})().catch(e=>{TJ=null;throw e});
+const late=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 async function openReal(lat,lon){
-  const wxp=loadWx(lat,lon),tj=await(await jget('https://tiles.openfreemap.org/planet')).json(),[tx,ty]=toTile(lat,lon);
-  const s={real:true,lat,lon,url:tj.tiles[0],tx,ty,m:40075016.7*cos(lat*PI/180)/2**Z,tiles:new Map,dens:new Map,st:null,title:'',sub:'',geoAt:0};
-  await Promise.all([fetchTiles(s,0,0),askName(s,0,0)]);if(!s.title){const p=[...s.tiles.values()].flatMap(t=>t.places).sort((a,b)=>hypot(...a.q)-hypot(...b.q))[0];s.title=p?p.n:'우리 동네'}
-  s.wx=await wxp;return s}
+  const wxp=loadWx(lat,lon),url=await tileUrl(),[tx,ty]=toTile(lat,lon);
+  const s={real:true,lat,lon,url,tx,ty,m:40075016.7*cos(lat*PI/180)/2**Z,tiles:new Map,dens:new Map,st:null,title:'',sub:'',geoAt:0};
+  /* 도로·건물만 오면 바로 시작. 이름은 잠깐만 기다리고, 날씨는 오는 대로 뒤에서 바꿈 */
+  const nm=askName(s,0,0);try{await fetchTiles(s,0,0)}catch(e){s.url=await tileUrl(1);await fetchTiles(s,0,0)}await late(nm,200);
+  if(!s.title){const L=[...s.tiles.values()].flatMap(t=>t.places).sort((a,b)=>hypot(...a.q)-hypot(...b.q)),p=L.find(q=>/[동가읍면리]$/.test(q.n)&&hypot(...q.q)<1500)||L[0];s.title=p?p.n:'우리 동네';nm.then(ok=>{if(ok&&S===s&&!G){msK='';menuReady();zoneDraw()}}).catch(()=>{})}
+  s.wx={k:'clear',night:isNight(lat,lon),temp:null,ok:false,wait:1};wxp.then(w=>{s.wx=w;s.wxN=1;if(S===s&&W&&!G&&!HB.on){s.wxN=0;applyWx(w)}});await late(wxp,60);return s}
 async function fetchTiles(s,ox,oz){if(!s.real)return;const r=(RAD+45)/s.m,cx=s.tx+ox/s.m,cy=s.ty+oz/s.m,J=[];
   for(let x=floor(cx-r);x<=floor(cx+r);x++)for(let y=floor(cy-r);y<=floor(cy+r);y++){const k=x+'_'+y;if(!s.tiles.has(k))J.push(jget(s.url.replace('{z}',Z).replace('{x}',x).replace('{y}',y)).then(r=>r.arrayBuffer()).then(b=>s.tiles.set(k,parseTile(s,k,x,y,readTile(b,TL)))))}
   await Promise.all(J);if(s.tiles.size>12)for(const k of s.tiles.keys()){const[x,y]=k.split('_');if(abs(+x+.5-cx)>2.5||abs(+y+.5-cy)>2.5)s.tiles.delete(k)}}
@@ -57,7 +62,7 @@ function parseTile(s,k,x,y,l){const W=q=>[(x+q[0]-s.tx)*s.m,(y+q[1]-s.ty)*s.m],o
   for(const f of l.place||[])if(f.pr.name&&f.rings[0])o.places.push({n:String(f.pr['name:ko']||f.pr.name),q:W(f.rings[0][0])});return o}
 const toLL=(s,x,z)=>[s.lat-z/111319.5,s.lon+x/(s.m*2**Z)*360];
 // 동네 이름 (좌표는 약 100m 단위로 뭉뚱그려서 물어봄)
-async function askName(s,x,z){if(!s.real)return false;s.geoAt=Date.now();try{const[la,lo]=toLL(s,x,z),a=(await(await jget(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la.toFixed(3)}&lon=${lo.toFixed(3)}&zoom=16&accept-language=ko`,8000)).json()).address||{},t0=a.quarter||a.neighbourhood||a.suburb||a.village||a.town||a.hamlet||a.borough||a.city_district||a.city;
+async function askName(s,x,z){if(!s.real)return false;s.geoAt=Date.now();try{const[la,lo]=toLL(s,x,z),a=(await(await jget(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la.toFixed(3)}&lon=${lo.toFixed(3)}&zoom=16&accept-language=ko`,8000)).json()).address||{},t0=[a.quarter,a.neighbourhood,a.suburb,a.village,a.town,a.hamlet,a.borough,a.city_district,a.city].find(q=>q&&!/^\d+\s*[통반]$/.test(q));/* '13통' 같은 행정 번호는 동네 이름으로 쓰지 않음 */
     if(!t0)return false;let t=t0;if(/[구시군]$/.test(t0)){const p=[...s.tiles.values()].flatMap(q=>q.places).filter(p=>/[동가읍면리]$/.test(p.n)).map(p=>[hypot(p.q[0]-x,p.q[1]-z),p.n]).sort((a,b)=>a[0]-b[0])[0];if(p&&p[0]<1000)t=p[1]}const ch=s.title!==t;s.title=t;s.sub=[a.city||a.province||a.state,a.borough||a.city_district||a.county||a.suburb].filter((v,i,q)=>v&&v!==t&&q.indexOf(v)===i).join(' ');return ch}catch(e){return false}}
 function cutLine(g,s0,ox,oz,cb){let c=[],cs=0,s=s0;const lim=RAD+30,q=g.map(v=>[v[0]-ox,v[1]-oz]),put=(p,a)=>{if(p.length>1)cb(p,a)};  // 원 밖은 잘라내고, 길 처음부터 잰 거리는 기억
   for(let i=0;i<q.length;i++){const l=i?hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]):0;s+=l;const inn=hypot(...q[i])<lim;
@@ -83,3 +88,5 @@ function townSlice(s,ox,oz,M,add,mv){const{A,B,gn,sd}=s,P=(u,v)=>[A[0]*u+B[0]*v,
   for(let i=floor((u0-E)/gap);i*gap<=u0+E;i++)for(let j=floor((v0-E)/gap);j*gap<=v0+E;j++)if((i===0&&j===0)||h(i,j,9)<.12){const a=line(i,1)+15,b=line(i+1,1)-13,c=line(j,2)+15,d=line(j+1,2)-13;if(b-a<9||d-c<9)continue;const p=[P(a,c),P(b,c),P(b,d),P(a,d)];if(area(p)<0)p.reverse();M.green.push(mv(p))}}
 
 
+
+setTimeout(()=>{typeof framed!=='undefined'&&!framed&&!navigator.webdriver&&tileUrl().catch(()=>{})},0);
