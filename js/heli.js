@@ -4,7 +4,29 @@
 const HF=20;let HM=null,HR=null,fdr=null,HS=null;
 
 /* v4 헬기: 정면·좌·우·위 그림으로 만든 모델(a/heli.json, a/heli_t.webp) */
-const HSC=.86;function heliModel(){if(HM)return HM;const t=new T.Texture(A.heli_t);t.flipY=false;t.encoding=T.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;const M=new T.MeshStandardMaterial({map:t,roughness:.82,metalness:.12,side:T.DoubleSide,color:new T.Color(1.12,1.12,1.1)}),G0=new T.Group,B=A.heli.buf;A.heli.meta.forEach((m,i)=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(B,m.p,m.n*3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(B,m.N,m.n*3),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(B,m.u,m.n*2),2));g.setIndex(new T.BufferAttribute(new Uint32Array(B,m.f,m.t*3),1));const o=new T.Mesh(g,M);o.castShadow=o.receiveShadow=true;G0.add(o);if(i)HR=o});HR.rotation.y=.35;G0.scale.setScalar(HSC);G0.visible=false;scene.add(G0);return HM=G0}
+// Feather the rotor only along the camera ray through the survivor.
+function rotorSightMaterial(base){
+  const m=base.clone(),focus=new T.Vector3();
+  m.transparent=true;
+  m.depthWrite=false;
+  m.customProgramCacheKey=()=>'rotor-sight-1';
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.uSurvivor={get value(){
+      return P&&G&&!HV?focus.set(P.x,P.y+.92,P.z):focus.set(0,-1000,0);
+    }};
+    shader.fragmentShader='uniform vec3 uSurvivor;\n'+shader.fragmentShader.replace('#include <output_fragment>',`
+      vec3 target=(viewMatrix*vec4(uSurvivor,1.)).xyz;
+      if(target.z<-.1 && vViewPosition.z>.01 && vViewPosition.z < -target.z){
+        vec2 offset=-vViewPosition.xy*(-target.z/vViewPosition.z)-target.xy;
+        float gap=length(vec2(offset.x,max(0.,abs(offset.y)-.58)));
+        diffuseColor.a*=mix(.025,1.,smoothstep(.42,1.38,gap));
+      }
+      #include <output_fragment>
+    `);
+  };
+  return m;
+}
+const HSC=.86;function heliModel(){if(HM)return HM;const t=new T.Texture(A.heli_t);t.flipY=false;t.encoding=T.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;const M=new T.MeshStandardMaterial({map:t,roughness:.82,metalness:.12,side:T.DoubleSide,color:new T.Color(1.12,1.12,1.1)}),G0=new T.Group,B=A.heli.buf;A.heli.meta.forEach((m,i)=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(B,m.p,m.n*3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(B,m.N,m.n*3),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(B,m.u,m.n*2),2));g.setIndex(new T.BufferAttribute(new Uint32Array(B,m.f,m.t*3),1));const o=new T.Mesh(g,M);o.castShadow=o.receiveShadow=true;G0.add(o);if(i)HR=o});HR.material=rotorSightMaterial(M);HR.rotation.y=.35;G0.scale.setScalar(HSC);G0.visible=false;scene.add(G0);return HM=G0}
 /* 1인칭 앞모습은 그림 층(#fp): 문틀 → 총과 손 → 총구 불꽃·달아오른 총열 */
 const fpW=()=>min(VW,VH*.62),fpEl=k=>$(k);let fpT=0;
 /* 프로펠러 소리: 짧은 저음을 빠르게 반복 */

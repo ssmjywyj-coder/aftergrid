@@ -11,7 +11,7 @@ const ART={ammoP:['pistol_ammo'],ammoS:['shotgun_ammo'],ammoR:['rifle_ammo'],med
 for(const k in WEAPON)if(!isSP(k))ART[k]=[{P:'pistol',M:'smg',S:'shotgun',R:'rifle'}[WF(k).c]];
 const tileH=(n,f='',c='')=>{const i=TILE.indexOf(n);return`<span class="tl ${c}"><i style="background-position:${i%6*20}% ${(floor(i/6)*100/7).toFixed(3)}%${f?`;filter:${f}`:''}"></i></span>`};
 /* 그림이 따로 없는 물건(파이프, 도끼, 모자 등)은 게임 속 3D 모델을 그대로 찍어서 씀 */
-const art=(k,c='')=>{if(W5[k]!==undefined)return`<span class="tl ${c}">${w5(k)}</span>`;if(ART[k])return tileH(ART[k][0],ART[k][1],c);const m=THROW[k]?THROW[k][1].slice(4):k;return`<span class="tl ${c}"><img alt="" src="${thumb(GEAR[k]?'g':'w',m)}">${THROW[k]?`<u class="tg0 ${k}">${vi(TIC[k],18)}</u>`:''}</span>`};
+const art=(k,c='')=>{if(GEAR[k]||WEAPON[k]||MELEE[k])c+=' grade'+rar(k);if(W5[k]!==undefined)return`<span class="tl ${c}">${w5(k)}</span>`;if(ART[k])return tileH(ART[k][0],ART[k][1],c);const m=THROW[k]?THROW[k][1].slice(4):k;return`<span class="tl ${c}"><img alt="" src="${thumb(GEAR[k]?'g':'w',m)}">${THROW[k]?`<u class="tg0 ${k}">${vi(TIC[k],18)}</u>`:''}</span>`};
 /* 받침에 맞는 조사 */
 const eul=s=>s+((s.charCodeAt(s.length-1)-44032)%28?'을':'를');
 const nameOf=k=>(ITEM[k]||GEAR[k]||WEAPON[k]||MELEE[k]||THROW[k])[0],numF=n=>Number(n).toLocaleString('ko-KR');
@@ -81,8 +81,18 @@ const inSlot=k=>k in SLOT?(sv.gear[sv.wear[k]]?sv.wear[k]:null):sv.eq[k],emptyI=
 const ownL=k=>k in SLOT?Object.keys(sv.gear).filter(i=>GEAR[i][1]===k):k==='a'?Object.keys(sv.wp).filter(i=>WF(i).c==='P'):k==='b'?Object.keys(sv.wp).filter(i=>WF(i).c!=='P'):k==='m'?Object.keys(sv.ml):Object.keys(THROW);
 const worn=i=>sv.wear[GEAR[i]?.[1]]===i||Object.values(sv.eq).includes(i);
 let bagF='all',bagS='kind',selI=null;
+const fieldSymbols={
+  Head:'M3 14v-2a9 9 0 0 1 18 0v2M2 14l8 1v4h5v-4l7-1M8 8v3m4-6v5m4-2v3',
+  Body:'M8 3l4 4 4-4 4 3 2 11-4 1-2-7v10H8V11l-2 7-4-1L4 6zM12 7v14M9 13h2m2 0h2',
+  Armor:'M5 2h4l1 4h4l1-4h4l-1 6 3 3-2 10H5L3 11l3-3zM8 10h8v5H8zM6 18h12',
+  Face:'M3 5l9-2 9 2v8l-5 5-4 3-4-3-5-5zM6 8h4v4H6zm8 0h4v4h-4zm-4 8 2-2 2 2-2 2z',
+  Footwear:'M4 3h8v6l3 4 6 2 1 5H3V9zM3 17h18M9 7h3m-3 3h4m-2 3h4',
+  Hands:'M6 20l-4-8 2-2 4 4V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7l-3 6H7z',
+  b:'M2 11l5-3h9v2h6v2h-9l2 5-3 1-2-6H8l-2 4H3l1-4H2zM9 8V6h5v2'
+};
+const fieldSlotIcon=k=>fieldSymbols[k]?'<svg aria-hidden="true" viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="'+fieldSymbols[k]+'"/></svg>':vi(emptyI[k]||'loot',26);
 function uiBag(b,c){const s=stats();head('장비 및 가방',SURV[sv.ch],`<span class="cu">${vi('weight',20)}<b>${s.kg}kg</b></span>`);
-  const slot=([k,n])=>{const i=inSlot(k),q=el('button','sl');q.innerHTML=(i?art(i):`<span class="tl em">${vi(emptyI[k]||'loot',26)}</span>`)+`<span>${n}</span>`;q.setAttribute('aria-label',`${n}: ${i?nameOf(i):'비어 있음'}`);q.onclick=()=>pickM(k,n);return q};
+  const slot=([k,n])=>{const i=inSlot(k),q=el('button','sl');q.innerHTML=(i?art(i):`<span class="tl em">${fieldSlotIcon(k)}</span>`)+`<span>${n}</span>`;q.setAttribute('aria-label',`${n}: ${i?nameOf(i):'비어 있음'}`);q.onclick=()=>pickM(k,n);return q};
   const d=el('div','eq'),L=el('div','ec'),R0=el('div','ec'),M0=el('button','eh');M0.innerHTML=heroImg()+`<small>모습 바꾸기</small>`;M0.onclick=()=>uiGo(uiWho);L.append(...SLL.map(slot));R0.append(...SLR.map(slot));d.append(L,M0,R0);b.append(d);const r3=el('div','er');r3.append(...SLB.map(slot));b.append(r3);
   const st=el('button','p s3');st.innerHTML=[['armor','방어',Math.round(s.armor)],['warmth','방한',s.env+'%'],['capacity','수납',bagCap(s)+'칸']].map(([i,n,v])=>`<div>${vi(i,20,'sg')}<span>${n}</span><b>${v}</b></div>`).join('');st.onclick=statM;b.append(st);
   const all=[];for(const k in ITEM)all.push([k,k in sv.res?sv.res[k]:sv.st[k]||0,k in sv.res?'mat':THROW[k]?'wp':'use']);for(const k in sv.gear)all.push([k,1,'gear']);for(const k in sv.wp)all.push([k,1,'wp']);for(const k in sv.ml)all.push([k,1,'wp']);
@@ -104,7 +114,7 @@ function gearM(id){uiGo((b,c)=>{const g=GEAR[id],sl=g[1],cur=inSlot(sl),own=sv.g
   head('장비 비교',`${SLOT[sl]} 슬롯`,own?resH():tokH());b.innerHTML=twoC(on?id:cur,on?null:id,'현재 장착',on?'벗은 뒤':'선택 장비');b.append(sec(on?'벗으면 바뀌는 점':'장착 시 변화'));const d=el('div');d.innerHTML=cmpR(a,n);b.append(d);const bad=Object.keys(STAT).filter(k=>((n[k]||0)-(a[k]||0))*STAT[k][2]<0).map(k=>STAT[k][0]);
   b.append(Object.assign(el('div','nt'),{innerHTML:`<b>${esc(g[2])}</b><span>${bad.length&&!on?`대신 ${bad.join(', ')}에서 손해를 봐요. `:''}${own?`지금 ${own}단계예요.`:'상가를 수색해도 얻을 수 있어요.'}</span>`}));
   if(own){c.append(btn('or',on?'벗기':'장착하기',()=>{if(on)delete sv.wear[sl];else sv.wear[sl]=id;save();initSound();snd('pick',.6);uiBack();toast(on?'벗었어요':`${g[0]} 장착`)},on?'':'check'),btn('sb',own>=MAXLV?'최대로 강화됨':'작업대에서 강화',()=>upM('g',id),'upgrade'))}
-  else{const p=el('div','r pr0');p.innerHTML=`${vi('currency_token',24,'am')}<span class="g d">가격</span><b class="am">${g[4]} 토큰</b>`;c.append(p,btn('or bu','구매하기',()=>confirmB({n:g[0],d:g[2],items:[id],res:{},tk:g[4]})))}})}
+  else{const p=el('div','r pr0');p.innerHTML=`${vi('currency_token',24,'am')}<span class="g d">${g[4]>sv.res.token?"부족 "+(g[4]-sv.res.token)+" 토큰":"가격"}</span><b class="am">${g[4]} 토큰</b>`;c.append(p,btn('or bu','구매하기',()=>confirmB({n:g[0],d:g[2],items:[id],res:{},tk:g[4]})))}})}
 const wst=(k,l)=>{const f=WF(k),m=1+.12*(l-1);return{'피해':Math.round(f.dm*m)*(f.pl>1?f.pl:1),'초당 발사':+(1/f.cd).toFixed(1),'탄창':f.mag,'사거리(m)':f.rg,'재장전(초)':f.rl}};
 const WSI={'피해':'attack','초당 발사':'speed','탄창':'ammo','사거리(m)':'gps','재장전(초)':'reload'};
 const wT=(a,b)=>`<div>${Object.keys(a).map(k=>chg(WSI[k]||'melee',k,a[k],dlt(a[k],b[k],''),b[k],(b[k]-a[k])*(/재장전|시간/.test(k)?-1:1))).join('')}</div>`;
@@ -131,8 +141,19 @@ let shopS='all';const mainSt=i=>Object.entries(GEAR[i][3]).filter(([k,v])=>v*STA
 function uiShop(b){if(shopT==='pack'||shopT==='ad')shopT='sup';head('보급 상점',{gear:'기능성 장비',sup:'세트와 재료',pass:'구역 생존자'}[shopT],tokH());b.append(tabs([['gear','장비'],['sup','보급품'],['pass','시즌 패스']],shopT,k=>{shopT=k;openUI()}));({gear:shGear,sup:shSup,pass:shPass})[shopT](b)}
 function shGear(b){const L=Object.keys(GEAR),rec=L.filter(i=>!sv.gear[i]&&GEAR[i][4]<=max(120,sv.res.token)).sort((a,b)=>(!!inSlot(GEAR[a][1])-!!inSlot(GEAR[b][1]))||GEAR[b][4]-GEAR[a][4])[0];
   if(rec&&shopS==='all'){const v=mainSt(rec),w=costSt(rec),d=el('div','p wbx ft');d.innerHTML=`${art(rec,'l')}<div class="g"><h3>${GEAR[rec][0]}</h3><strong class="up">${STAT[v[0]][0]} ${stV(v[0],v[1],1)}</strong><p class="d">${w?`${STAT[w[0]][0]} ${stV(w[0],w[1],1)}`:GEAR[rec][2]}</p></div>`;d.lastChild.append(btn('cb','장비 보기',()=>gearM(rec)));b.append(d)}
-  b.append(sec('장비 상점','기능과 상충 효과 비교'));const f=el('div','hz ch');[['all','전체'],...Object.entries(SLOT)].forEach(([k,n])=>{const q=el('button',shopS===k?'on':'',n);q.onclick=()=>{shopS=k;const t=f.scrollLeft;openUI();$('bd').querySelector('.ch').scrollLeft=t};f.append(q)});b.append(f);
-  const g=el('div','g2 sg0');L.filter(i=>shopS==='all'||GEAR[i][1]===shopS).sort((a,b)=>!!sv.gear[a]-!!sv.gear[b]).forEach(i=>{const v=mainSt(i),w=costSt(i),q=el('button','p sc'+(sv.gear[i]?' own':''));q.innerHTML=`${art(i,'w')}<b>${GEAR[i][0]}</b><span class="up">${STAT[v[0]][0]} ${stV(v[0],v[1],1)}</span><span class="d">${w?`${STAT[w[0]][0]} ${stV(w[0],w[1],1)}`:SLOT[GEAR[i][1]]}</span><span class="pc">${rarH(i)}${sv.gear[i]?`<em class="up">${worn(i)?'착용 중':'보유 중'}</em>`:`<em class="am">${vi('currency_token',16)} ${GEAR[i][4]}</em>`}</span>`;q.onclick=()=>gearM(i);g.append(q)});b.append(g,el('p','fine','모든 장비는 플레이로도 얻을 수 있어요.'+(PAY?' 값은 시험용이에요.':'')))}
+  const filter=el('label','field-filter'),select=el('select');
+  filter.innerHTML=vi('filter',21);
+  select.setAttribute('aria-label','장비 종류');
+  for(const [key,label] of [['all','전체 장비'],...Object.entries(SLOT)]){
+    select.add(new Option(label,key,false,shopS===key));
+  }
+  select.onchange=()=>{shopS=select.value;openUI()};
+  filter.append(select);b.append(filter);
+  const g=el('div','g2 sg0');L.filter(i=>shopS==='all'||GEAR[i][1]===shopS).sort((a,b)=>!!sv.gear[a]-!!sv.gear[b]).forEach(i=>{const v=mainSt(i),w=costSt(i),q=el('button','p sc'+(sv.gear[i]?' own':''));q.innerHTML=`${art(i,'w')}<b>${GEAR[i][0]}</b><span class="up">${STAT[v[0]][0]} ${stV(v[0],v[1],1)}</span><span class="d">${w?`${STAT[w[0]][0]} ${stV(w[0],w[1],1)}`:SLOT[GEAR[i][1]]}</span><span class="pc">${rarH(i)}${sv.gear[i]?`<em class="up">${worn(i)?'착용 중':'보유 중'}</em>`:`<em class="am">${vi('currency_token',16)} ${GEAR[i][4]}</em>`}</span>`;if(!sv.gear[i]&&GEAR[i][4]>sv.res.token){
+      const hint=el('span','shortfall','부족 '+(GEAR[i][4]-sv.res.token));
+      q.querySelector('.pc .am').before(hint)
+    }
+    q.onclick=()=>gearM(i);g.append(q)});b.append(g,el('p','fine','모든 장비는 플레이로도 얻을 수 있어요.'+(PAY?' 값은 시험용이에요.':'')))}
 function shSup(b){const card=(n,d,items,res,pr,f)=>{const c=el('div','p');c.innerHTML=`<div class="r"><div class="g"><b style="font-size:17px">${n}</b><p class="d">${d}</p></div><b class="am">${pr}</b></div><div class="hz mi">${items.map(i=>`<span class="ix">${art(i)}</span>`).join('')}${Object.entries(res).filter(([k])=>ITEM[k]).map(([k,v])=>`<span class="ix">${art(k)}<b class="qn">${v}</b></span>`).join('')}${res.token?`<span class="ix"><span class="tl em am">${vi('currency_token',30)}</span><b class="qn">${res.token}</b></span>`:''}</div>`;c.append(btn('sb','구성품과 가격 보기',f));b.append(c)},tk=v=>`${vi('currency_token',16)} ${v}`;
   const n=adLeft(),a=el('div','p r');a.innerHTML=`${vi('loot',32,'am')}<div class="g"><b>선택 보급</b><p class="d">원할 때만 광고를 보고 고철 25, 권총탄 30을 받아요. 오늘 ${n}번 남음</p></div>`;const q=btn('cb',n?'받기':'내일',async()=>{if(await watch())give({scrap:25,ammoP:30});openUI()});q.disabled=!n;a.append(q);
   if(PAY)b.append(sec('스타터 팩'));const s=IAP.starter;if(PAY)card(s[0],s[1],s[2],{...s[3],token:s[4]},'스토어 가격',()=>confirmB({n:s[0],d:s[1],items:s[2],res:{...s[3],token:s[4]},iap:1}));b.append(sec('장비 세트'));for(const k in PACKS){if(k==='mat_s')b.append(sec('강화 재료'));const p=PACKS[k];card(p[0],p[1],p[2],p[3],`<span class="cu">${tk(p[4])}</span>`,()=>confirmB({n:p[0],d:p[1],items:p[2],res:p[3],tk:p[4]}))}

@@ -14,13 +14,13 @@ const jget=(u,ms=12000)=>fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout
 /* ── 자료 묶음 ── */
 const A={};                                                                                // 불러온 자료
 /* 묶음 파일(.bin): [머리말 길이][머리말][gzip]. 글자로 바꾸지 않아서 작고 빨리 풀림 */
-let ldN=0,ldT=1;const VQ='?v=12310740',grab=async u=>{ldT++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const b=await r.arrayBuffer();ldN++;self.onLd&&onLd();return b};
+let ldN=0,ldT=1;const VQ='?v=12311845',grab=async u=>{ldT++;const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const b=await r.arrayBuffer();ldN++;self.onLd&&onLd();return b};
 async function loadPack(n){const b=await grab('a/'+n+'.bin'+VQ),l=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));j.buf=await new Response(new Blob([new Uint8Array(b,4+l)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();A[n]=j;return j}
 async function loadEnemy(){await Promise.all([loadPack('enemy'),loadPack('heli'),loadImg('en_h.webp'),loadImg('en_b.webp'),loadImg('heli_t.webp'),loadPack('props'),loadImg('vfx5.webp'),loadImg('vfx8.webp'),loadImg('shutter.webp'),loadProps()])}
-const loadProps=()=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A.propsT=i);i.onerror=()=>e(Error('props'));i.src='a/props.webp?v=12310740'});
+const loadProps=()=>new Promise((y,e)=>{const i=new Image;i.onload=()=>y(A.propsT=i);i.onerror=()=>e(Error('props'));i.src='a/props.webp?v=12311845'});
 async function loadHero(){await loadPack('hero');A.heroP=A.hero;await loadImg('hero.webp')}
 async function loadVeh(){const j=JSON.parse(new TextDecoder().decode(await grab('a/veh.json'+VQ)));for(const k in j){const m=j[k];m.n=m.P.length/3;A['v_'+k]=m}}
-const loadImg=n=>new Promise((y,e)=>{ldT++;const i=new Image;i.onload=()=>{ldN++;self.onLd&&onLd();y(A[n.split('.')[0]]=i)};i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12310740'});
+const loadImg=n=>new Promise((y,e)=>{ldT++;const i=new Image;i.onload=()=>{ldN++;self.onLd&&onLd();y(A[n.split('.')[0]]=i)};i.onerror=()=>e(Error(n));i.src='a/'+n+'?v=12311845'});
 
 /* ── 렌더러 ── */
 const GLOK=(()=>{try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return false;const e=c.getExtension('WEBGL_lose_context');e&&e.loseContext();return true}catch(e){return false}})();
@@ -41,19 +41,53 @@ function arrTex(img,srgb){const S=512,c=document.createElement('canvas');c.width
   const t=new T.DataArrayTexture(d,S,S,12);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 const LSC='float ls(int i){'+LAYS.map((v,i)=>`if(i==${i})return ${(1/v).toFixed(4)};`).join('')+'return .5;}';
 /* 세계 공용 재질: 꼭짓점 색(rgb)+재질 번호(a). 세 방향에서 무늬를 입혀 UV가 필요 없음 */
+// Project opaque foreground fragments back to street level along the viewing ray.
+// Keep the curb and lower wall as collision cues. The street mesh is never clipped.
+const LH_SIGHT = `
+bool blocksLane(vec3 p, float b, float side, float base){
+  if (uCut < .5 || p.y <= .27) return false;
+  float closeSide=side/3.55;
+  if (uIn.w<.5 && b>mix(.035,.89,smoothstep(.22,1.,closeSide)) && b<3.8 &&
+      p.y>.27+smoothstep(.62,1.,closeSide)*12. && side<3.55) return true;
+  if (p.y <= base) return false;
+  float oldLimit = max(base,(b-1.)*1.05)+max(0.,side-3.2)*1.5;
+  if (b>.9 && p.y>oldLimit) return true;
+  if (b<.035 || side>6. || cameraPosition.y<=p.y) return false;
+  vec2 lane=p.xz-uPS.xz+(p.xz-cameraPosition.xz)*(p.y-.15)/max(.1,cameraPosition.y-p.y);
+  vec2 along=vec2(dot(lane,vec2(uCD.y,-uCD.x)),dot(lane,uCD)-.6)/vec2(4.85,6.35);
+  float edge=smoothstep(.66,1.,dot(along,along));
+  float sill=base;
+  return p.y>sill+edge*16. && edge<1.;
+}
+`;
+// Attached geometry is tested at the supporting facade, not its front edge.
+function facadeShader(shader){
+  shader.uniforms.uFlying={get value(){return typeof HV!=='undefined'&&HV?1:0}};
+  shader.uniforms.uAspect={get value(){return cam.aspect}};
+  shader.vertexShader='uniform float uFlying,uAspect;varying float vFade;attribute vec3 wallMount; varying vec3 vMount;\n'+shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vMount=wallMount/128.; vFade=0.; if(uFlying>.5 && vMount.y<0.){vec4 a=projectionMatrix*viewMatrix*vec4(vMount.x,0.,vMount.z,1.);vec4 b=projectionMatrix*viewMatrix*vec4(vMount.x,-vMount.y,vMount.z,1.);if(a.w>0.&&b.w>0.){vec2 scale=vec2(uAspect,1.);vec2 p=a.xy/a.w*scale;vec2 d=b.xy/b.w*scale-p;float dist=length(p+d*clamp(-dot(p,d)/max(.000001,dot(d,d)),0.,1.));vFade=1.-smoothstep(.073,.19,dist);}}');
+  shader.fragmentShader='varying float vFade;varying vec3 vMount;\n'+shader.fragmentShader
+    .replace('vec2 d=vWp.xz-uPS.xz;', 'if(vFade>0. && fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029)))<vFade)discard;vec3 testP=vMount.y>0.0?vMount:vWp; vec2 d=testP.xz-uPS.xz; if(uCut>.5 && abs(vMount.y-2.64)<.005 && dot(d,d)<2.89)discard;')
+    .replace('blocksLane(vWp,b,sd,','blocksLane(testP,b,sd,')
+    .replace('vWp.y>2.66&&distance(vWp.xz,uIn.xy)','testP.y>2.66&&distance(testP.xz,uIn.xy)');
+}
 function worldMat(o={}){const m=new T.MeshLambertMaterial({side:o.side||T.FrontSide,transparent:!!o.tr,depthWrite:o.dw!==false,polygonOffset:!!o.po,polygonOffsetFactor:o.po||0,polygonOffsetUnits:o.po||0});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uD:U.det,uN:U.nor,uOff:U.off,uPS:U.ps,uCD:U.cd,uCut:U.cut,uSnow:U.snow,uWet:U.wet,uIn:U.inn});
-    s.vertexShader='attribute vec4 col;varying vec4 vC;varying vec3 vT,vON,vWp;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+    s.vertexShader='attribute vec4 col;varying vec3 vStreetClip;varying vec4 vC;varying vec3 vT,vON,vWp;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vC=col;vT=position;vON=normal;vec4 wq=vec4(transformed,1.);
       #ifdef USE_INSTANCING
       wq=instanceMatrix*wq;
       #endif
-      vWp=(modelMatrix*wq).xyz;`);
-    s.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray uD,uN;uniform vec2 uOff,uCD;uniform vec3 uPS;uniform float uCut,uSnow,uWet;uniform vec4 uIn;varying vec4 vC;varying vec3 vT,vON,vWp;vec3 gN;float gSpec;${LSC}\n`+s.fragmentShader
+      vWp=(modelMatrix*wq).xyz;vStreetClip=vec3(gl_Position.xy,gl_Position.w);`);
+    s.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray uD,uN;uniform vec2 uOff,uCD;uniform vec3 uPS;uniform float uCut,uSnow,uWet;uniform vec4 uIn;varying vec4 vC;varying vec3 vT,vON,vWp;vec3 gN;float gSpec;varying vec3 vStreetClip;${LSC}\n${LH_SIGHT}\n`+s.fragmentShader
      .replace('void main() {',`void main() {
-      ${o.nocut?'':`{vec2 d=vWp.xz-uPS.xz;float b=-dot(d,uCD);float sd=abs(dot(d,vec2(uCD.y,-uCD.x)));float la=vC.a*255.;float lim=max(uIn.w>.5&&la>99.5&&la<112.5?1.72:.35,(b-1.)*1.05)+max(0.,sd-3.2)*1.5;if(uCut>.5&&b>.9&&vWp.y>lim+.0)discard;if(uIn.w>.5&&vWp.y>2.66&&distance(vWp.xz,uIn.xy)<uIn.z)discard;}`}`)
+      ${o.nocut?'':`{vec2 d=vWp.xz-uPS.xz;float b=-dot(d,uCD);float sd=abs(dot(d,vec2(uCD.y,-uCD.x)));float la=vC.a*255.;if(abs(la-202.)<.4){
+        vec2 ndc=vStreetClip.xy/max(.001,vStreetClip.z);
+        vec2 zone=(ndc+vec2(0.,uCut>.5?.10:0.))/vec2(1.25,.78);
+        if(dot(zone,zone)<1.)discard;
+      }
+      if(blocksLane(vWp,b,sd,uIn.w>.5&&la>99.5&&la<112.5?1.72:.30))discard;if(uIn.w>.5&&vWp.y>2.66&&distance(vWp.xz,uIn.xy)<uIn.z)discard;}`}`)
      .replace('#include <map_fragment>',`
-      int L=int(vC.a*255.+.5);bool ns=L>=100&&L<112;if(ns)L-=100;vec3 base=vC.rgb*vC.rgb;vec3 an=abs(vON);vec2 uv;int ax=an.y>max(an.x,an.z)?1:(an.x>an.z?0:2);vec3 tp=vT;${o.world?'tp.xz+=uOff;':''}
+      int L=int(vC.a*255.+.5);if(L==202)L=102;bool ns=L>=100&&L<112;if(ns)L-=100;vec3 base=vC.rgb*vC.rgb;vec3 an=abs(vON);vec2 uv;int ax=an.y>max(an.x,an.z)?1:(an.x>an.z?0:2);vec3 tp=vT;${o.world?'tp.xz+=uOff;':''}
       uv=ax==1?tp.xz:(ax==0?vec2(tp.z,tp.y):tp.xy);gSpec=0.;vec3 tn=vec3(0.,0.,1.);
       if(L<12){float k=ls(L);vec3 q=vec3(uv*k,float(L));vec3 t=texture(uD,q).rgb;t*=t;base*=t*2.38;tn=texture(uN,q).rgb*2.-1.;
         ${o.ground?`vec3 t2=texture(uD,vec3(uv*.19+.31,3.)).rgb;t2*=t2;base*=mix(vec3(1.),vec3(t2.g*2.38),.6);float mac=texture(uD,vec3(uv*.021,10.)).r;base*=.66+mac*mac*.86;`:''}
@@ -69,15 +103,18 @@ function worldMat(o={}){const m=new T.MeshLambertMaterial({side:o.side||T.FrontS
       ${o.inst?'':'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);'}`)
      .replace('#include <opaque_fragment>','#include <opaque_fragment>').replace('#include <output_fragment>',`
       vec3 vv=normalize(vViewPosition);vec3 hd=normalize(vv+directionalLights[0].direction);float sp=pow(max(dot(normal,hd),0.),42.)*gSpec;outgoingLight+=directionalLights[0].color*sp*.35+vec3(.10,.12,.14)*gSpec*pow(1.-max(dot(normal,vv),0.),3.);
-      #include <output_fragment>`)};
+      #include <output_fragment>`);if(o.facade)facadeShader(s)};
   m.customProgramCacheKey=()=>'w'+JSON.stringify(o);return m}
 let RT1,RT2,DPR=min(devicePixelRatio||1,1.6),VW=0,VH=0;
 /* 후처리: 약한 위아래 흐림(적은 가리지 않게) + 색 보정 */
 const qS=new T.Scene,qC=new T.OrthographicCamera(-1,1,1,-1,0,1),qM=new T.Mesh(new T.PlaneGeometry(2,2));qS.add(qM);
 const QV='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',QB='float d=abs(v.y-.5);float k=smoothstep(.24,.54,d);vec3 c=vec3(0.);float s=0.;for(int i=-5;i<=5;i++){float x=float(i)/5.;float w=1.-.7*x*x;c+=min(texture2D(t,v+px*x*k).rgb,vec3(3.))*w;s+=w;}c/=s;';
 const mB=new T.ShaderMaterial({uniforms:{t:{value:null},px:{value:new T.Vector2}},vertexShader:QV,depthTest:false,fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 px;void main(){${QB}gl_FragColor=vec4(c,1.);}`});
-const mO=new T.ShaderMaterial({uniforms:{t:{value:null},px:{value:new T.Vector2},time:{value:0},hurt:{value:0},sat:{value:1}},vertexShader:QV,depthTest:false,fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float time,hurt,sat;vec3 ac(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){${QB}c=ac(c*.86);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.96*sat);c=mix(c,c*c*(3.-2.*c),.40);c*=mix(vec3(.97,1.,1.03),vec3(1.0,.978,.955),l);vec2 q=v-.5;float vg=dot(q,q);c*=1.-vg*.5;c=mix(c,vec3(.45,.05,.03),clamp(vg*2.4,0.,1.)*hurt*.5);c+=(fract(sin(dot(v*917.+time,vec2(12.98,78.2)))*43758.5)-.5)*.03;gl_FragColor=vec4(c,1.);}`});
+const mO=new T.ShaderMaterial({uniforms:{t:{value:null},px:{value:new T.Vector2},time:{value:0},gasEdge:{value:0},hurt:{value:0},sat:{value:1}},vertexShader:QV,depthTest:false,fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float time,hurt,sat,gasEdge;vec3 ac(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){${QB}c=ac(c*.86);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.96*sat);c=mix(c,c*c*(3.-2.*c),.40);c*=mix(vec3(.97,1.,1.03),vec3(1.0,.978,.955),l);vec2 q=v-.5;float vg=dot(q,q);c*=1.-vg*.5;
+float rim=smoothstep(.33,.51,max(abs(q.x),abs(q.y)));
+c=mix(c,vec3(.60,.69,.18),rim*.30*gasEdge);
+c=mix(c,clamp((c-.42)*1.09+.43,0.,1.),gasEdge*(1.-rim));c=mix(c,vec3(.45,.05,.03),clamp(vg*2.4,0.,1.)*hurt*.5);c+=(fract(sin(dot(v*917.+time,vec2(12.98,78.2)))*43758.5)-.5)*.03;gl_FragColor=vec4(c,1.);}`});
 /* 그리는 방식: 0 기본(고급 색상) · 1 일반 색상 · 2 화면에 바로 그림. 기기가 못 하거나 검게 나오면 한 단계씩 내려감 */
 const GLS=self.GLS={m:0,n:0,bk:0,ok:0,lost:0};if(GLOK){try{const g=ren.getContext();if(!g.getExtension('EXT_color_buffer_float')&&!g.getExtension('EXT_color_buffer_half_float'))GLS.m=1}catch(e){GLS.m=1}
  $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();GLS.lost=1;setTimeout(()=>GLS.lost&&glBad('화면이 잠시 끊겼어요','휴대폰이 바빠서 3D 화면이 꺼졌어요. 다시 열면 이어서 할 수 있어요.'),1200)});$('gl').addEventListener('webglcontextrestored',()=>{GLS.lost=0;GLS.ok=GLS.n=GLS.bk=0;if(GLS.md){GLS.md=0;closeM();if(G&&G.mode==='glbad')G.mode='play'}resize()})}
