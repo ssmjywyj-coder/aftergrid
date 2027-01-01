@@ -46,6 +46,8 @@ const SV0={v:1,res:{scrap:40,parts:8,fabric:8,token:120},st:{ammoP:96,ammoS:0,am
 const clone=o=>JSON.parse(JSON.stringify(o));let sv=clone(SV0);try{const j=JSON.parse(localStorage.getItem('aftergrid'));if(j&&j.v===1){for(const k in SV0)sv[k]=SV0[k]&&typeof SV0[k]==='object'&&!Array.isArray(SV0[k])?{...clone(SV0[k]),...j[k]}:j[k]??sv[k];/* 별명·땅 기록·고른 동네처럼 나중에 생긴 항목도 그대로 되살림 */for(const k in j)if(!(k in SV0))sv[k]=j[k]}}catch(e){}
 /* PAY: 결제·광고가 연결된 화면을 보일지. 앱(NAT)에서는 실제 결제를 붙이기 전까지 숨김 */
 const PAY=!self.NAT;
+/* ADS: 보상 광고를 보여 줄지. 앱에서는 광고가 실제로 연결된 빌드(NAT.ad)에서만 켬 */
+const ADS=!self.NAT||!!self.NAT.ad;
 const save=()=>{try{const j=JSON.stringify(sv);localStorage.setItem('aftergrid',j);self.NAT&&NAT.keep(j)}catch(e){}};
 /* 장착 효과 합계 */
 /* 방진 마스크는 누구나 기본으로 하나 가짐 (독가스용) */
