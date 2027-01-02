@@ -1,7 +1,7 @@
-# SAUCER STREET わが町の宇宙警報
+# XENO NIGHT わが町の宇宙警報
 
 ## 名前 (30字以内)
-SAUCER STREET わが町の宇宙警報
+XENO NIGHT わが町の宇宙警報
 
 ## サブタイトル (30字以内)
 わが町に円盤がやってきた

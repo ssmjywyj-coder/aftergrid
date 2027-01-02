@@ -1,7 +1,7 @@
-# SAUCER STREET: Town Alert
+# XENO NIGHT: Town Alert
 
 ## Name (max 30)
-SAUCER STREET: Town Alert
+XENO NIGHT: Town Alert
 
 ## Subtitle (max 30)
 Saucers land in your town

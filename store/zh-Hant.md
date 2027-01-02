@@ -1,7 +1,7 @@
-# SAUCER STREET 街區外星警報
+# XENO NIGHT 街區外星警報
 
 ## 名稱 (30字以內)
-SAUCER STREET 街區外星警報
+XENO NIGHT 街區外星警報
 
 ## 副標題 (30字以內)
 飛碟降落在我的街區

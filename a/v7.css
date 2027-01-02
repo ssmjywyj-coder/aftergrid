@@ -1,4 +1,4 @@
-/* SAUCER STREET 버튼 스킨: 둥근 홀로그램 판 */
+/* XENO NIGHT 버튼 스킨: 둥근 홀로그램 판 */
 :root{
 --check-default:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76' width='76' height='76'%3E%3Cpath d='M 23.6 2 H 52.4 Q 74 2 74 23.6 V 52.4 Q 74 74 52.4 74 H 23.6 Q 2 74 2 52.4 V 23.6 Q 2 2 23.6 2 Z' fill='%231b1e45' stroke='%23485085' stroke-width='2.5'/%3E%3C/svg%3E");
 --check-pressed:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76' width='76' height='76'%3E%3Cpath d='M 23.6 2 H 52.4 Q 74 2 74 23.6 V 52.4 Q 74 74 52.4 74 H 23.6 Q 2 74 2 52.4 V 23.6 Q 2 2 23.6 2 Z' fill='%231b1e45' stroke='%23485085' stroke-width='2.5'/%3E%3C/svg%3E");
@@ -262,7 +262,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #dfe3f6;outline-offse
 
 .lt b small{display:block;font-size:12.5px;font-weight:500;color:var(--dm);margin-top:1px}
 
-/* SAUCER STREET: 전투 단추는 둥근 홀로그램 */
+/* XENO NIGHT: 전투 단추는 둥근 홀로그램 */
 #hud #fi,#hud #rl,#hud #ps,#ui #sr button,#zf button,.rnd,#hud.hv #fi{border-image:none!important;border-radius:50%!important;border:2px solid #8f9bff!important;background:radial-gradient(circle at 50% 28%,#4a4fa6e0,#1a1c48e6 62%,#101230f0)!important;box-shadow:inset 0 2px 6px #c9d0ff40,0 3px 12px #090a2480}
 #hud #fi,#hud.hv #fi{border:3px solid #5ff5dc!important;box-shadow:0 0 0 5px #5ff5dc2e,inset 0 2px 8px #c9fff640,0 4px 16px #090a2490;color:#c9fff6}
 #hud #fi.on,#hud #fi.pr,#hud #fi:active,#hud #rl.pr,#hud #rl:active,#hud #ps:active{background:radial-gradient(circle at 50% 30%,#5ff5dc,#2b8f9c 70%)!important;color:#101230}
