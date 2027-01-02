@@ -1,12 +1,12 @@
 {
- "name": "LAST HOOD 우리동네 최후의날",
- "short_name": "LAST HOOD",
+ "name": "UNPLUG TOWN 우리동네 로봇 대소동",
+ "short_name": "UNPLUG TOWN",
  "lang": "ko",
  "start_url": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#101515",
- "theme_color": "#101515",
+ "background_color": "#0d1628",
+ "theme_color": "#0d1628",
  "icons": [
   {
    "src": "a/icon-192.png?v=6",
