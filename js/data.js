@@ -18,19 +18,19 @@ const ITEM={ammoP:['권총탄','ammo',60],ammoS:['산탄','ammo',24],ammoR:['소
 /* 기능성 장비 — Gear_Stat_Design.csv 기준 */
 const SLOT={Backpack:'가방',Armor:'방호복',Body:'외투',Head:'머리',Footwear:'신발',Hands:'장갑',Face:'마스크'};
 const STAT={cap:['적재 칸','칸',1],med:['구급품 칸','칸',1],armor:['방어력','',1],kg:['무게','kg',-1],move:['이동 속도','%',1],roll:['구르기 소모','%',-1],drain:['스태미나 소모','%',-1],regen:['스태미나 회복','%',1],hand:['교체·재장전 속도','%',1],act:['수색 속도','%',1],inf:['감염 저항','%',1],env:['날씨 저항','%',1],heal:['회복 속도','%',1],loot:['물자 탐지 거리','%',1],terr:['험지 저항','%',1],wetr:['젖은 땅 저항','%',1]};
-const GEAR={COS_Backpack_DustScout:['정찰 배낭','Backpack','멀리 나가는 정찰용',{cap:6,kg:.8},120],COS_Backpack_Moss:['이끼 배낭','Backpack','가볍고 날렵한 배낭',{cap:4,kg:.3},80],COS_Backpack_Urban:['도심 대형 배낭','Backpack','많이 담지만 느려짐',{cap:8,kg:1.4,move:-3},180],COS_Backpack_Rescue:['구조 배낭','Backpack','구급품을 더 챙김',{med:2,cap:2,kg:.7},150],
- COS_Vest_Field:['야전 방호복','Armor','균형 잡힌 방어',{armor:18,drain:3,kg:3.2},160],COS_Vest_Desert:['경량 방호복','Armor','가벼운 방어',{armor:10,kg:1.6},100],COS_Vest_Urban:['중장갑 방호복','Armor','가장 단단하지만 무거움',{armor:24,kg:4.7,drain:5},220],COS_Vest_Rescue:['구조 방호복','Armor','회복이 빨라짐',{armor:8,heal:8,kg:1.8},140],
- COS_Headgear_UtilityCap:['작업 모자','Head','물자를 멀리서 발견',{loot:5,armor:1,kg:.1},60],COS_Headgear_FieldHelmet:['야전 헬멧','Head','머리 보호',{armor:10,kg:.5},130],
- GEAR_Boot_LightRunner:['경량 러너','Footwear','구르기가 가벼워짐',{roll:-10,drain:2,kg:.4},110],GEAR_Boot_TrailGrip:['산악화','Footwear','풀밭에서도 안 느려짐',{terr:10,kg:.7},90],GEAR_Boot_HeavyProtect:['안전화','Footwear','다리를 보호',{armor:8,roll:5,kg:1.1},120],GEAR_Boot_Wetland:['방수화','Footwear','비·눈에서 덜 미끄러짐',{wetr:10,move:-2,kg:.6},90],
- GEAR_Glove_Scout:['정찰 장갑','Hands','무기 교체가 빨라짐',{hand:8,armor:0,kg:.1},80],GEAR_Glove_Utility:['작업 장갑','Hands','수색이 빨라짐',{act:8,kg:.2},80],GEAR_Glove_Heavy:['보호 장갑','Hands','손을 보호',{armor:6,hand:-3,kg:.4},90],
- GEAR_Mask_Dust:['방진 마스크','Face','약한 오염 차단',{inf:10,drain:1,kg:.1},60],GEAR_Mask_Filter:['필터 마스크','Face','오염 지대용',{inf:18,drain:3,kg:.3},110],GEAR_Mask_Quarantine:['격리 마스크','Face','짙은 오염 지대용',{inf:25,drain:6,kg:.5},160],
- GEAR_Coat_Weatherproof:['방수 외투','Body','비바람을 막아 줌',{env:12,kg:.6},120],GEAR_Coat_LightField:['경량 야전 외투','Body','숨이 빨리 돌아옴',{regen:6,kg:.5},100]};
+const GEAR={COS_Backpack_DustScout:['정찰 배낭','Backpack','멀리 나가는 정찰용',{cap:6,kg:.8},80],COS_Backpack_Moss:['이끼 배낭','Backpack','가볍고 날렵한 배낭',{cap:4,kg:.3},50],COS_Backpack_Urban:['도심 대형 배낭','Backpack','많이 담지만 느려짐',{cap:8,kg:1.4,move:-3},115],COS_Backpack_Rescue:['구조 배낭','Backpack','구급품을 더 챙김',{med:2,cap:2,kg:.7},95],
+ COS_Vest_Field:['야전 방호복','Armor','균형 잡힌 방어',{armor:18,drain:3,kg:3.2},100],COS_Vest_Desert:['경량 방호복','Armor','가벼운 방어',{armor:10,kg:1.6},65],COS_Vest_Urban:['중장갑 방호복','Armor','가장 단단하지만 무거움',{armor:24,kg:4.7,drain:5},140],COS_Vest_Rescue:['구조 방호복','Armor','회복이 빨라짐',{armor:8,heal:8,kg:1.8},90],
+ COS_Headgear_UtilityCap:['작업 모자','Head','물자를 멀리서 발견',{loot:5,armor:1,kg:.1},40],COS_Headgear_FieldHelmet:['야전 헬멧','Head','머리 보호',{armor:10,kg:.5},85],
+ GEAR_Boot_LightRunner:['경량 러너','Footwear','구르기가 가벼워짐',{roll:-10,drain:2,kg:.4},70],GEAR_Boot_TrailGrip:['산악화','Footwear','풀밭에서도 안 느려짐',{terr:10,kg:.7},60],GEAR_Boot_HeavyProtect:['안전화','Footwear','다리를 보호',{armor:8,roll:5,kg:1.1},80],GEAR_Boot_Wetland:['방수화','Footwear','비·눈에서 덜 미끄러짐',{wetr:10,move:-2,kg:.6},60],
+ GEAR_Glove_Scout:['정찰 장갑','Hands','무기 교체가 빨라짐',{hand:8,armor:0,kg:.1},50],GEAR_Glove_Utility:['작업 장갑','Hands','수색이 빨라짐',{act:8,kg:.2},50],GEAR_Glove_Heavy:['보호 장갑','Hands','손을 보호',{armor:6,hand:-3,kg:.4},60],
+ GEAR_Mask_Dust:['방진 마스크','Face','약한 오염 차단',{inf:10,drain:1,kg:.1},40],GEAR_Mask_Filter:['필터 마스크','Face','오염 지대용',{inf:18,drain:3,kg:.3},70],GEAR_Mask_Quarantine:['격리 마스크','Face','짙은 오염 지대용',{inf:25,drain:6,kg:.5},100],
+ GEAR_Coat_Weatherproof:['방수 외투','Body','비바람을 막아 줌',{env:12,kg:.6},80],GEAR_Coat_LightField:['경량 야전 외투','Body','숨이 빨리 돌아옴',{regen:6,kg:.5},65]};
 const BOOT={GEAR_Boot_LightRunner:[1.5,.9,.6],GEAR_Boot_TrailGrip:[1.1,1.1,.9],GEAR_Boot_HeavyProtect:[.5,.5,.55],GEAR_Boot_Wetland:[.7,1.05,.75]},GLOV={GEAR_Glove_Scout:[.32,.34,.24],GEAR_Glove_Utility:[.6,.42,.2],GEAR_Glove_Heavy:[.13,.14,.15]};
 const gearStat=(id,lv=1)=>{const o={};for(const[k,v]of Object.entries(GEAR[id][3]))o[k]=k==='cap'||k==='med'?Math.round(v*(1+.15*(lv-1))):k==='kg'?+(v*(1+.05*(lv-1))).toFixed(2):(v>0===(STAT[k][2]>0))?+(v*(1+.15*(lv-1))).toFixed(1):+(v*(1-.06*(lv-1))).toFixed(1);return o};
-const upCost=(lv,kind)=>({scrap:12*lv*(kind==='w'?1.3:1)|0,parts:3*lv,fabric:kind==='w'?0:4*lv}),MAXLV=5;
+/* 단계마다 약 28%씩 오름 */const upCost=(lv,kind)=>{const k=1.28**(lv-1);return{scrap:Math.round(12*k*(kind==='w'?1.3:1)),parts:Math.round(3*k),fabric:kind==='w'?0:Math.round(4*k)}},MAXLV=5;
 /* 상품(가격은 자리만 잡아 둔 예시) */
-const PACKS={set_scout:['정찰 세트','가볍고 멀리',['COS_Backpack_DustScout','COS_Headgear_UtilityCap','GEAR_Boot_LightRunner','GEAR_Glove_Scout'],{},300],set_heavy:['중장갑 세트','버티는 전투',['COS_Vest_Urban','COS_Headgear_FieldHelmet','GEAR_Boot_HeavyProtect','GEAR_Glove_Heavy'],{},460],set_rescue:['구조 세트','회복과 수색',['COS_Backpack_Rescue','COS_Vest_Rescue','GEAR_Glove_Utility'],{medkit:2},300],set_hazard:['오염 지대 세트','감염과 날씨 대비',['GEAR_Mask_Quarantine','GEAR_Coat_Weatherproof','GEAR_Boot_Wetland'],{antidote:2},310],
- mat_s:['강화 재료 묶음','고철·부품·천',[],{scrap:80,parts:20,fabric:20},90],mat_l:['강화 재료 큰 묶음','더 많은 재료',[],{scrap:260,parts:70,fabric:70},260]};
+const PACKS={set_scout:['정찰 세트','가볍고 멀리',['COS_Backpack_DustScout','COS_Headgear_UtilityCap','GEAR_Boot_LightRunner','GEAR_Glove_Scout'],{},200],set_heavy:['중장갑 세트','버티는 전투',['COS_Vest_Urban','COS_Headgear_FieldHelmet','GEAR_Boot_HeavyProtect','GEAR_Glove_Heavy'],{},310],set_rescue:['구조 세트','회복과 수색',['COS_Backpack_Rescue','COS_Vest_Rescue','GEAR_Glove_Utility'],{medkit:2},200],set_hazard:['오염 지대 세트','감염과 날씨 대비',['GEAR_Mask_Quarantine','GEAR_Coat_Weatherproof','GEAR_Boot_Wetland'],{antidote:2},200],
+ mat_s:['강화 재료 묶음','고철·부품·천',[],{scrap:80,parts:20,fabric:20},40],mat_l:['강화 재료 큰 묶음','더 많은 재료',[],{scrap:260,parts:70,fabric:70},110]};
 const IAP={starter:['스타터 팩','처음 시작하는 생존자용',['GEAR_Coat_LightField','COS_Backpack_Moss'],{scrap:60,parts:15,fabric:15,medkit:2},100],tok_s:['토큰 200개','상점 재화',[],{},200],pass:['시즌 패스 프리미엄','프리미엄 보상 줄 열기',[],{},0]};
 const PASS=[...Array(20)].map((_,i)=>{const g=['GEAR_Boot_TrailGrip','GEAR_Glove_Utility','COS_Vest_Desert','GEAR_Mask_Filter','COS_Backpack_Urban'];return{f:i%4===3?{token:20}:[{scrap:30},{parts:8},{fabric:10}][i%4],p:i%4===3?{gear:g[(i-3)/4]}:[{scrap:70},{parts:18},{token:15}][i%4]}});
 const SURV={Hero:'생존자',Ranger:'레인저',Scout:'정찰병',Medic:'의무병',Mechanic:'정비사',Guard:'경비대원',Runner:'러너',Hunter:'사냥꾼',Technician:'기술자',Forager:'채집꾼',Rescue:'구조대원'};
@@ -45,9 +45,9 @@ const BORD=['Foreman','Warden','Stalker','Husk','Gatekeeper','Colossus','Spore',
 const SV0={v:1,res:{scrap:40,parts:8,fabric:8,token:120},st:{ammoP:96,ammoS:0,ammoR:0,medkit:2,antidote:1,grenade:3,food:3,water:3},wp:{Pistol_Field:1},ml:{Melee_Pipe:1},eq:{a:'Pistol_Field',b:null,m:'Melee_Pipe',t:'grenade'},gear:{COS_Backpack_Moss:1},wear:{Backpack:'COS_Backpack_Moss'},base:{store:1,bench:1,med:1},ch:'Ranger',prog:{runs:0,since:0,boss:0,kills:0,best:0},pass:{xp:0,prem:false,got:{}},ad:['',0],op:{auto:false,snd:1,shake:true,blood:true,vib:true},first:true,md:{},tip:{},dm:{d:'',v:{},got:{}}};
 const clone=o=>JSON.parse(JSON.stringify(o));let sv=clone(SV0);try{const j=JSON.parse(localStorage.getItem('aftergrid'));if(j&&j.v===1){for(const k in SV0)sv[k]=SV0[k]&&typeof SV0[k]==='object'&&!Array.isArray(SV0[k])?{...clone(SV0[k]),...j[k]}:j[k]??sv[k];/* 별명·땅 기록·고른 동네처럼 나중에 생긴 항목도 그대로 되살림 */for(const k in j)if(!(k in SV0))sv[k]=j[k]}}catch(e){}
 /* PAY: 결제·광고가 연결된 화면을 보일지. 앱(NAT)에서는 실제 결제를 붙이기 전까지 숨김 */
-const PAY=!self.NAT;
+const PAY=false;
 /* ADS: 보상 광고를 보여 줄지. 앱에서는 광고가 실제로 연결된 빌드(NAT.ad)에서만 켬 */
-const ADS=!self.NAT||!!self.NAT.ad;
+const ADS=!!(self.NAT&&self.NAT.ad)||/[?&]ads=1/.test(location.search);
 const save=()=>{try{const j=JSON.stringify(sv);localStorage.setItem('aftergrid',j);self.NAT&&NAT.keep(j)}catch(e){}};
 /* 장착 효과 합계 */
 /* 방진 마스크는 누구나 기본으로 하나 가짐 (독가스용) */
