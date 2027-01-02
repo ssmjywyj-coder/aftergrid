@@ -2,7 +2,7 @@
 /* V6: 시작 화면 → 생존 구역 설정 → 3D 거점 (기준: 01_UI_V6, 좌표는 05_Layout/UI_Layout.json) */
 /* ── 1. 시작 화면 ── */
 const hasSave=()=>!!(sv.seen||sv.prog.runs||sv.prog.kills||Object.keys(sv.gear).length>2),seen1=()=>{if(!sv.seen){sv.seen=1;save()}};
-const docGo=n=>{const u='https://ssmjywyj-coder.github.io/aftergrid/'+n+'.html';self.NAT?NAT.open(u):open(n+'.html','_blank')};
+const docGo=n=>{const l={zh:'zh-Hans',tw:'zh-Hant'}[self.LANG]||self.LANG||'ko',u='https://ssmjywyj-coder.github.io/aftergrid/'+n+'.html#'+l;self.NAT?NAT.open(u):open(n+'.html#'+l,'_blank')};
 const termsM=()=>modal(`<h2>이용 안내</h2>${PAY?'<p>LAST HOOD는 만드는 중인 시험판이에요. 실제 결제와 광고는 연결되어 있지 않아요.</p>':''}<p class="d" style="margin-top:8px">게임 기록은 이 휴대폰에만 저장돼요. 위치는 지도·동네 이름·날씨를 받을 때만 써요. 실제로 걸어 다닐 필요는 없으니, 이동 중에는 화면을 보지 마세요.</p>`,[['이용약관 전체 보기',()=>docGo('terms')],['개인정보처리방침',()=>docGo('privacy')],['닫기',closeM,'or']]);
 /* 사파리 위쪽 띠 색: 시작 화면은 하늘색, 나머지는 게임 배경색 */const barC=c=>{document.querySelector('meta[name=theme-color]').content=c;document.documentElement.style.background=document.body.style.background=c};new MutationObserver(()=>barC($('lau').hidden?'#101514':'#38393b')).observe($('lau'),{attributes:true,attributeFilter:['hidden']});
 function launch(){const e=$('lau');e.innerHTML=`<div class="lg"><img src="a/logo.webp?v=as8b00f78a" alt="LAST HOOD 우리동네 최후의날"><p class="lc7">익숙한 동네, 낯선 생존.</p></div><div class="lb"><button class="cta" id="l1"><span>${hasSave()?'이어하기':'게임 시작'}</span>${ARW}</button><div class="lr"><button id="l2">${vi('settings',22)}설정</button><button id="l4">이용약관</button></div></div>`;e.hidden=false;
