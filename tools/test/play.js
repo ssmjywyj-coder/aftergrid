@@ -6,10 +6,10 @@ const BOT=()=>{let s=self.__seed>>>0;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Mat
 const SIM=async(min)=>{const d=__d,R=d.ren;self.__hold=1;GLS.ok=1;if(!R.__s){R.__s=R.render;R.render=()=>{}}const st=self.__st||(self.__st={run:0,win:0,min:0,kill:0,pick:0,rev:0,stuck:0,slow:0});
  const click=e=>{e&&e.click()};const sl=ms=>new Promise(r=>setTimeout(r,ms));
  try{closeM()}catch(e){}selM=Math.floor(Math.random()*missions().length);if(missions()[selM].lk)selM=0;sv.op.auto=Math.random()<.8;start();for(let i=0;i<12&&!(G&&G.mode==='play');i++){await sl(250);const o=document.elementFromPoint(innerWidth/2,innerHeight*.9);o&&o.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))&&o.click()}
- if(!G)return'시작 안 됨';const t0=G.t,limit=min*60;let T=performance.now()/1000,lx=P.x,lz=P.z,lt=0,wx=0,wz=0,wt=0,guard=0;const g0=G;
+ if(!G)return'시작 안 됨';const t0=G.t,limit=min*60;let T=performance.now()/1000,lx=P.x,lz=P.z,lt=0,wx=0,wz=0,wt=0,guard=0,ia=0;const g0=G,ms={};
  while(G===g0&&G.mode!=='over'&&guard++<limit*20/40+1500){const w0=performance.now();for(let k=0;k<40;k++){if(!G||G.mode!=='play')break;const g=G;
    if(k%8===0){let n=null,nd=1e9;for(const e of ac){if(e.dead)continue;const q=Math.hypot(e.x-P.x,e.z-P.z);if(q<nd){nd=q;n=e}}fireD=!sv.op.auto&&nd<9;if(nd<2&&P.st>30&&Math.random()<.25)roll();if(nd<7&&Math.random()<.02)throwIt();if(P.hp<55)heal();/* 오래 진행된 상태를 보려고 가끔 체력을 채워 줌 */if(P.hp<22&&Math.random()<.93){P.hp=70;P.inf=0}
-     if(!document.getElementById('ia').hidden&&!P.act)interact();if(G.gas&&!maskOn())putMask();let o=goalPos();if(G.back||!o)o=[home.position.x,home.position.z];
+     if(!document.getElementById('ia').hidden&&!P.act&&G.t>ia){ia=G.t+1.2;/* 같은 작업대를 끝없이 여닫지 않게 잠깐 쉼 */interact()}if(G.gas&&!maskOn())putMask();let o=goalPos();if(G.back||!o)o=[home.position.x,home.position.z];
      if(G.t-lt>9){if(Math.hypot(P.x-lx,P.z-lz)<1.5&&!HV){st.stuck++;wt=G.t+2.5;wx=Math.random()*2-1;wz=Math.random()*2-1;if(Math.random()<.5){for(let a=0;a<14;a++){const x=o[0]+(Math.random()-.5)*a*.5,z=o[1]+(Math.random()-.5)*a*.5;if(flowAt(x,z)>=0){P.x=x;P.z=z;break}}}}lx=P.x;lz=P.z;lt=G.t}
      let vx=o[0]-P.x,vz=o[1]-P.z;if(G.t<wt){vx=wx;vz=wz}const q=Math.hypot(vx,vz)||1;vx/=q;vz/=q;const f=[Math.sin(yaw),Math.cos(yaw)];inp.y=vx*f[0]+vz*f[1];inp.x=-vx*f[1]+vz*f[0];if(G.t-t0>limit){finish(Math.random()<.5,false);break}}
    T+=.05;frame(.05,T);pump()}
@@ -17,13 +17,13 @@ const SIM=async(min)=>{const d=__d,R=d.ren;self.__hold=1;GLS.ok=1;if(!R.__s){R._
   if(G&&G.mode==='ask'){const b=[...document.querySelectorAll('#md button,#mb button')].filter(x=>x.offsetParent);click(b[Math.floor(Math.random()*b.length)]);st.rev++;await sl(20)}
   if(G&&(G.mode!=='play'&&G.mode!=='pick'&&G.mode!=='ask'&&G.mode!=='over')){const b=[...document.querySelectorAll('#md button,#mb button')].filter(x=>x.offsetParent&&!/가방|기지|base|gear/i.test(x.textContent));click(b[b.length-1]);const u=document.getElementById('gue');u&&u.offsetParent&&u.click();await sl(20);try{closeM()}catch(e){}if(G.mode!=='play')G.mode='play'}
   await sl(0)}
- st.run++;st.min+=(g0.t-t0)/60;st.kill+=g0.kills;if(G===g0&&G.mode!=='over')return'끝나지 않음 '+G.mode;inp.x=inp.y=0;fireD=false;await sl(900);
+ st.run++;st.min+=(g0.t-t0)/60;st.kill+=g0.kills;if(G===g0&&G.mode!=='over')return'끝나지 않음 '+JSON.stringify({ms,m:G.mode,t:+(G.t-t0).toFixed(1),hs:G.hs,safe:!!G.safe,HV:!!HV,fall:P.fall,guard,act:!!P.act,hd:!!G.hd,hl:G.hl,x:P.x,hp:P.hp,ui:UIfull});inp.x=inp.y=0;fireD=false;await sl(900);
  // 결과창과 메뉴에서 아무 단추나 눌러 봄 (새 창·언어·새로고침은 빼고)
  self.open=()=>null;for(let i=0;i<45;i++){const b=[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return x.offsetParent&&r.top<innerHeight&&r.bottom>0&&!/다시 확인|위치 점검/.test(x.textContent)&&x.id!=='l4'});if(!b.length)break;const e=b[Math.floor(Math.random()*b.length)];click(e);await sl(15);if(G&&G.mode==='play'&&!UIfull){finish(false,true);await sl(500)}}
  try{closeM()}catch(e){}if(G&&G.mode!=='over')finish(false,true);await sl(300);try{closeM()}catch(e){}G=null;hubLeave();openUI('base');
  // 살 수 있으면 사고 튜닝
  return''};
-(async()=>{const s=await h.serve(dir,port);let bad=0;const all=[];for(let n=1;n<=N;n++){const lang=LG[n%5],vp=VP[n%3],long=n%3===0;const{b,p,f,err,c}=await h.open(port,{q:'?lang='+lang,vp});/* 위치 점검 쪽으로 넘어가지 않게, 바탕을 돌릴 때 순위 서버로 아무것도 안 나가게 */await c.route(/check\.html/,r=>r.fulfill({status:204}));await c.route(/supabase\.co/,r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));const ev=(g,a)=>f.evaluate(g,a);const t=Date.now();let note='';
+(async()=>{const s=await h.serve(dir,port);let bad=0;const all=[];for(let n=+(process.env.FROM||1);n<=N;n++){const lang=LG[n%5],vp=VP[n%3],long=n%3===0;const{b,p,f,err,c}=await h.open(port,{q:'?lang='+lang,vp});/* 위치 점검 쪽으로 넘어가지 않게, 바탕을 돌릴 때 순위 서버로 아무것도 안 나가게 */await c.route(/check\.html/,r=>r.fulfill({status:204}));await c.route(/supabase\.co/,r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));const ev=(g,a)=>f.evaluate(g,a);const t=Date.now();let note='';
  await f.waitForFunction(()=>window.__t3,null,{timeout:120000});await ev(s=>{self.__seed=s},n*7919);await ev(BOT);await ev(()=>{document.getElementById('l1').click()});await ev(()=>__d.find('시험동'));await ev(()=>{const z=document.getElementById('z1');zoneDraw();z&&z.click();document.getElementById('z1')&&document.getElementById('z1').click()});await p.waitForTimeout(400);
  const runs=long?9:3,each=long?4.5:3;for(let r=0;r<runs;r++){const e=await ev(SIM,each).catch(e=>'예외 '+e.message.slice(0,300));if(e){note+=e+'; ';bad++}}
  const st=await ev(()=>({...self.__st,scrap:sv.res.scrap,runs:sv.prog.runs,kills:sv.prog.kills,save:localStorage.getItem(Object.keys(localStorage).find(k=>/"prog"/.test(localStorage.getItem(k)||'')))?.length}));
