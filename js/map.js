@@ -40,7 +40,7 @@ let S=null;
 const TL=['poi','transportation','transportation_name','building','park','landcover','landuse','water','place'],DC=160,USE={residential:'Residential',suburb:'Residential',neighbourhood:'Residential',commercial:'Urban',retail:'Commercial',industrial:'Industrial',garages:'Industrial',railway:'Industrial',school:'Public',university:'Public',college:'Public',kindergarten:'Public',hospital:'Public',military:'Industrial',quarter:'Residential'};
 const bb=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=min(a,q[0]);c=max(c,q[0]);b=min(b,q[1]);d=max(d,q[1])}return[a,b,c,d]};
 /* 지도 주소는 하루에 한 번만 물어봄 */
-let TJ=null;const tileUrl=(re)=>TJ&&!re?TJ:TJ=(async()=>{const k='lh_tile';if(!re)try{const q=JSON.parse(localStorage.getItem(k));if(q&&Date.now()-q.t<864e5&&/^https:\/\/tiles\.openfreemap\.org\//.test(q.u))return q.u}catch(e){}const u=(await(await jget('https://tiles.openfreemap.org/planet')).json()).tiles[0];try{localStorage.setItem(k,JSON.stringify({u,t:Date.now()}))}catch(e){}return u})().catch(e=>{TJ=null;throw e});
+let TJ=null;const tileUrl=(re)=>TJ&&!re?TJ:TJ=(async()=>{const k='saucerstreet_tile';if(!re)try{const q=JSON.parse(localStorage.getItem(k));if(q&&Date.now()-q.t<864e5&&/^https:\/\/tiles\.openfreemap\.org\//.test(q.u))return q.u}catch(e){}const u=(await(await jget('https://tiles.openfreemap.org/planet')).json()).tiles[0];try{localStorage.setItem(k,JSON.stringify({u,t:Date.now()}))}catch(e){}return u})().catch(e=>{TJ=null;throw e});
 const late=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 async function openReal(lat,lon){
   const wxp=loadWx(lat,lon),url=await tileUrl(),[tx,ty]=toTile(lat,lon);

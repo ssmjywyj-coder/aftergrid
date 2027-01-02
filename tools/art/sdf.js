@@ -56,4 +56,4 @@ class Pack{constructor(h={}){this.h=h;this.h.meta={};this.L=[];this.n=0}
   put(a){const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength),o=this.n;this.L.push(b);this.n+=b.length;const r=(4-this.n%4)%4;if(r){this.L.push(Buffer.alloc(r));this.n+=r}return o}
   mesh(o){const n=o.p.length/3,S=32767/2.7305833;if(n>65535)throw Error('too many');return{n,t:o.f.length/3,p:this.put(Int16Array.from(o.p,v=>Math.round(clamp(v*S,-32767,32767)))),N:this.put(Int8Array.from(o.N,v=>Math.round(v*126))),c:this.put(Uint8Array.from(o.c)),b:this.put(Uint8Array.from(o.b)),f:this.put(Uint16Array.from(o.f))}}
   save(f){const h=Buffer.from(JSON.stringify(this.h)),l=Buffer.alloc(4);l.writeUInt32LE(h.length);const z=zlib.gzipSync(Buffer.concat(this.L),{level:9});fs.writeFileSync(f,Buffer.concat([l,h,z]));return h.length+z.length}}
-module.exports={BN,BI,PAR,build,Pack,hex,clamp,dist,field};
+module.exports={direct,BN,BI,PAR,build,Pack,hex,clamp,dist,field};
