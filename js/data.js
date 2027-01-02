@@ -50,6 +50,8 @@ const PAY=false;
 const ADS=!!(self.NAT&&self.NAT.ad)||(location.hostname==='127.0.0.1'&&/[?&]ads=1/.test(location.search));
 const save=()=>{try{const j=JSON.stringify(sv);localStorage.setItem('saucerstreet',j);self.NAT&&NAT.keep(j)}catch(e){}};
 /* 장착 효과 합계 */
+/* 저장이 깨졌거나 없는 물건을 가리키면 기본값으로 되돌림(화면이 멈추지 않게) */
+{const ck=(o,d)=>{for(const k in o)if(typeof o[k]!=='number'||!isFinite(o[k])||o[k]<0||o[k]>1e9)d&&k in d?o[k]=d[k]:delete o[k]},has=(o,T)=>{for(const k in o)if(!T[k])delete o[k]};for(const k of['res','st','base','prog'])ck(sv[k],SV0[k]);for(const k of['gear','wp','ml'])ck(sv[k]);has(sv.gear,GEAR);has(sv.wp,WEAPON);has(sv.ml,MELEE);if(!Object.keys(sv.wp).length)sv.wp={...SV0.wp};if(!Object.keys(sv.ml).length)sv.ml={...SV0.ml};const e=sv.eq;if(!sv.wp[e.a])e.a=Object.keys(sv.wp).find(k=>k!==e.b);if(e.b&&!sv.wp[e.b])e.b=null;if(!sv.ml[e.m])e.m=Object.keys(sv.ml)[0];if(!THROW[e.t])e.t=SV0.eq.t;if(typeof sv.pass.xp!=='number'||!(sv.pass.xp>=0))sv.pass.xp=0;if(!Array.isArray(sv.log||[]))sv.log=[]}
 /* 기본 바이저는 누구나 기본으로 하나 가짐 (포자 안개용) */
 if(sv.op.night===undefined)sv.op.night=0;if(sv.op.bgm===undefined)sv.op.bgm=1;if(!Object.keys(sv.gear).some(k=>GEAR[k]&&GEAR[k][1]==='Face')){sv.gear.GEAR_Mask_Dust=1;save()}
 if(!sv.hv){if(sv.ch==='Ranger')sv.ch='Hero';sv.hv=1}

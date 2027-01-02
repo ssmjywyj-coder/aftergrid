@@ -49,7 +49,7 @@ function stDone(s){const k=s.k,o=s.o||s.room&&W.rooms.find(o=>o.id===s.room);if(
   else if(k==='cloth'){useSt(s);G.hide=10;P.lock=null;snd('swing',.6);say('10초 동안 못 알아봐요','쏘면 바로 들켜요',2000);ev('hide')}
   else if(k==='drum'){if(gainF('heli_fuel',1)){useSt(s);lootCard('접시 연료통',['접시 연료 +1'],false);say(G.hl&&G.hl.used?'내려앉은 접시로 가져가세요':'비행접시를 한 번 더 띄울 수 있어요');ev('fuel')}else toast('가방이 가득 찼어요')}
   else if(k==='gunbox'){if(gainF('turret',1)){useSt(s);sv.eq.t='turret';save();lootCard('포탑 상자',['자동 포탑 +1'],false);say('투척 칸을 누르면 세워져요');hudAll()}else toast('가방이 가득 찼어요')}
-  else if(k==='hold')holdOn(o);else if(k==='fix'){G.hd.hp=min(100,G.hd.hp+38);snd('metal',.8);toast('문을 고쳤어요')}hudAll()}
+  else if(k==='hold')holdOn(o);else if(k==='fix'){if(G.hd&&!G.hd.br){G.hd.hp=min(100,G.hd.hp+38);snd('metal',.8);toast('문을 고쳤어요')}}hudAll()}
 /* ── 특수 무기 ── */
 const FWN={M:60,S:14,R:45,F:90,L:4,C:110};
 function pickFw(w){const f=WF(w);G.fw=w;G.fa=FWN[f.c];P.mag[w]=f.mag;P.mm=0;P.sl=3;P.rl=0;P.cd=.3;holdGun(w);P.an.upper('EquipRifle',1.4);snd('cock',.9);say(f.n,`탄 ${f.mag+G.fa}발을 다 쓰면 버려요`,2200);hudAll()}
