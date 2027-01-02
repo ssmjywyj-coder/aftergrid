@@ -88,7 +88,7 @@ function worldMat(o={}){const m=new T.MeshLambertMaterial({side:o.side||T.FrontS
      .replace('#include <map_fragment>',`
       int L=int(vC.a*255.+.5);if(L==202)L=102;bool ns=L>=100&&L<112;if(ns)L-=100;vec3 base=vC.rgb*vC.rgb;vec3 an=abs(vON);vec2 uv;int ax=an.y>max(an.x,an.z)?1:(an.x>an.z?0:2);vec3 tp=vT;${o.world?'tp.xz+=uOff;':''}
       uv=ax==1?tp.xz:(ax==0?vec2(tp.z,tp.y):tp.xy);gSpec=0.;vec3 tn=vec3(0.,0.,1.);
-      if(L<12){float k=ls(L);vec3 q=vec3(uv*k,float(L));vec3 t=texture(uD,q).rgb;t*=t;base*=t*2.38;tn=texture(uN,q).rgb*2.-1.;
+      if(L<12){float k=ls(L);vec3 q=vec3(uv*k,float(L));vec3 t=texture(uD,q).rgb;t*=t;base*=t*${o.ground?'1.9':'2.2'};tn=texture(uN,q).rgb*2.-1.;${o.ground?'tn.xy*=.6;':''}
         ${o.ground?`vec3 t2=texture(uD,vec3(uv*.19+.31,3.)).rgb;t2*=t2;base*=mix(vec3(1.),vec3(t2.g*2.38),.6);float mac=texture(uD,vec3(uv*.021,10.)).r;base*=.66+mac*mac*.86;`:''}
         if(L==5||L==8)gSpec=.25;}
       else if(L==210){gGlow=1.;tn=vec3(0.,0.,1.);}
@@ -96,13 +96,13 @@ function worldMat(o={}){const m=new T.MeshLambertMaterial({side:o.side||T.FrontS
       ${o.wall?`float gr=smoothstep(1.2,.0,vWp.y);base*=1.-gr*.22;float dr=texture(uD,vec3(uv.x*.6,uv.y*.07,10.)).r;base*=.80+dr*.30;`:''}
       gN=ax==1?vec3(tn.x,tn.z*sign(vON.y),tn.y):(ax==0?vec3(tn.z*sign(vON.x),tn.y,tn.x):vec3(tn.x,tn.y,tn.z*sign(vON.z)));
       gN=normalize(mix(vON,normalize(gN+vON*.0),.0)+ (ax==1?vec3(tn.x,0.,tn.y):(ax==0?vec3(0.,tn.y,tn.x):vec3(tn.x,tn.y,0.)))*.9);
-      if(uSnow>0.&&!ns&&vON.y>.25){float sn=texture(uD,vec3((vWp.xz+uOff)*.09,10.)).r*.72+texture(uD,vec3((vWp.xz+uOff)*.31,3.)).r*.28;float w=smoothstep(.50,.66,sn+uSnow*.55-.33)*min(1.,uSnow*2.6)*smoothstep(.25,.6,vON.y);if(uSnow<.5)w*=L==0?.0:L==9?.75:1.;base=mix(base,vec3(.40,.46,.66),w*.92);}
+      if(uSnow>0.&&!ns&&vON.y>.25){float sn=texture(uD,vec3((vWp.xz+uOff)*.09,10.)).r*.72+texture(uD,vec3((vWp.xz+uOff)*.31,3.)).r*.28;float w=smoothstep(.50,.66,sn+uSnow*.55-.33)*min(1.,uSnow*2.6)*smoothstep(.25,.6,vON.y);if(uSnow<.5)w*=L==0?.0:L==9?.75:1.;base=mix(base,vec3(.20,.235,.41),w*.9);}
       base*=1.-uWet*.38;gSpec=max(gSpec,uWet*(vON.y>.5?.9:.3));
       diffuseColor.rgb*=base;`)
      .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
       ${o.inst?'':'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);'}`)
      .replace('#include <opaque_fragment>','#include <opaque_fragment>').replace('#include <output_fragment>',`
-      if(gGlow>.5)outgoingLight=vC.rgb*vC.rgb*1.5;vec3 vv=normalize(vViewPosition);vec3 hd=normalize(vv+directionalLights[0].direction);float sp=pow(max(dot(normal,hd),0.),42.)*gSpec;outgoingLight+=directionalLights[0].color*sp*.35+vec3(.10,.12,.14)*gSpec*pow(1.-max(dot(normal,vv),0.),3.);
+      if(gGlow>.5)outgoingLight=vC.rgb*vC.rgb*1.5;vec3 vv=normalize(vViewPosition);vec3 hd=normalize(vv+directionalLights[0].direction);float sp=pow(max(dot(normal,hd),0.),42.)*gSpec;outgoingLight+=directionalLights[0].color*sp*.11+vec3(.10,.12,.14)*gSpec*pow(1.-max(dot(normal,vv),0.),3.);
       #include <output_fragment>`);if(o.facade)facadeShader(s)};
   m.customProgramCacheKey=()=>'w'+JSON.stringify(o);return m}
 let RT1,RT2,DPR=min(devicePixelRatio||1,1.6),VW=0,VH=0;
