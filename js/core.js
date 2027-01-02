@@ -18,6 +18,9 @@ let ldN=0,ldT=1;const VQ='?v=ut010201',/* 그림·모델 묶음 번호: 내용�
 async function loadPack(n){const b=await grab('a/'+n+'.bin'+AQ),l=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));j.buf=await new Response(new Blob([new Uint8Array(b,4+l)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();A[n]=j;return j}
 async function loadEnemy(){await Promise.all([loadPack('enemy'),loadPack('heli'),loadImg('bot.webp'),loadPack('props'),loadPack('tools'),loadImg('vfx5.webp'),loadImg('vfx8.webp'),loadImg('shutter.webp')])}
 async function loadVeh(){const j=JSON.parse(new TextDecoder().decode(await grab('a/veh.json'+AQ)));for(const k in j){const m=j[k];m.n=m.P.length/3;A['v_'+k]=m}}
+/* 주인공: 사실적인 몸 하나에 작업복 그림 11벌. 고른 옷만 받음 */
+async function loadHero(){A.heroP=await loadPack('hero');await loadSuit(sv.ch)}
+async function loadSuit(k){const v=SURV[k]?k:'Hero',[a,b]=await Promise.all([loadImg('hr_'+v+'.webp'),loadImg('hm_'+v+'.webp')]);A.suit=a;A.man=b}
 const loadImg=n=>new Promise((y,e)=>{ldT++;const i=new Image;i.onload=()=>{ldN++;self.onLd&&onLd();y(A[n.split('.')[0]]=i)};i.onerror=()=>e(Error(n));i.src='a/'+n+AQ});
 
 /* ── 렌더러 ── */

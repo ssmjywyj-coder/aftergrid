@@ -1,5 +1,5 @@
 'use strict';
-/* 폐허 도시 짓기: 도로·건물 데이터 → 25m 가까이서 봐도 되는 거리 풍경 */
+/* 동네 도시 짓기: 도로·건물 데이터 → 25m 가까이서 봐도 되는 거리 풍경 */
 const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 const KF='"UT Head","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif';
 /* ── 간판·창문·담쟁이 그림판 (2048²) ── */

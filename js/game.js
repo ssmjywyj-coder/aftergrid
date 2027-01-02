@@ -23,7 +23,7 @@ const GASC=new T.Color('#6f5fc4').convertSRGBToLinear();function gasFog(dt,to){i
   scene.fog.color.copy(b.c).lerp(GASC,f*.59);scene.background.copy(b.bg).lerp(GASC,f*.65);
   scene.fog.near=lerp(b.n,max(b.n,27),f);scene.fog.far=lerp(b.r,max(63,b.n+29),f);if(!GAS.f){gasOff()}}
 function gasOff(){mO.uniforms.gasEdge.value=0;const b=GAS.b;GAS.f=0;if(b){scene.fog.color.copy(b.c);scene.background.copy(b.bg);scene.fog.near=b.n;scene.fog.far=b.r;GAS.b=null}}
-let PMAT;function playerParts(row){PMAT||(PMAT=skinMat([new T.Vector3(1,1,1),new T.Vector3(1,1,1)]));const w=sv.wear,t=PMAT.userData.t.value,b=BOOT[w.Footwear]||[1,1,1],g=GLOV[w.Hands]||[1,1,1];t[0].set(...b);t[1].set(...g);addRow(sv.ch,row,PMAT);for(const k of['Backpack','Armor','Body','Head','Face'])if(w[k]&&sv.gear[w[k]])addRow(w[k],row);if(P&&P.mk&&!sv.gear[w.Face]&&maskId())addRow(maskId(),row)}
+let PMAT;function playerParts(row){PMAT||(PMAT=skinMat([new T.Vector3(1,1,1),new T.Vector3(1,1,1)]));const w=sv.wear,t=PMAT.userData.t.value,b=BOOT[w.Footwear]||[1,1,1],g=GLOV[w.Hands]||[1,1,1];t[0].set(...b);t[1].set(...g);const h=heroMat().userData.t.value,e=(v,k)=>v.map(q=>1+(q-1)*k);h[0].set(...e(b,.35));h[1].set(...e(g,.5));SUIT.set(w);addRow('Hero',row);const bp=w.Backpack&&sv.gear[w.Backpack]?w.Backpack:'';packMat().color.set(/Dust/.test(bp)?'#7fd6c6':/Moss/.test(bp)?'#8fcf8a':/Urban/.test(bp)?'#8f9db4':'#ffffff');if(bp)addRow('HeroPack',row);for(const k of['Backpack','Armor','Body','Head','Face'])if(w[k]&&sv.gear[w[k]]&&(k==='Head'||k==='Face'))addRow(w[k],row);if(P&&P.mk&&!sv.gear[w.Face]&&maskId())addRow(maskId(),row)}
 
 /* ── 시작·종료 ── */
 let ac=[],freeR=[],corpse=[];
@@ -147,9 +147,9 @@ function stepP(dt){const s=P.s,wind=(wq.cold||0)*(1-s.env/40);let ix=inp.x+(key.
   // 동작 고르기
   const an=P.an;if(P.rollT<=0){an.play(P.aimT>0||ac.length>3?'AlertIdle':'Idle');P.mr7=sp<.2?0:angD(P.yaw,atan2(P.mx7||0,P.mz7||0))}}
 /* 차폐 고글: 쓰면 얼굴에 실제로 붙음 */
-let MSK=null;const maskG=()=>{if(MSK)return MSK;const h=PI/2,q=[[bx(.225,.09,.07),'#eef2f6',[0,.092,.1]],[bx(.185,.058,.06),'#5fe6ff',[0,.092,.115]],[new T.TorusGeometry(.126,.013,6,24),'#24396f',[0,.092,0],[h,0,0]],[bx(.03,.055,.06),'#ff7a1f',[.127,.092,.03]],[bx(.03,.055,.06),'#ff7a1f',[-.127,.092,.03]],[cy(.006,.17,6),'#3b4558',[.13,.2,-.02]],[new T.SphereGeometry(.018,8,6),'#ff7a1f',[.13,.29,-.02]]];
+let MSK=null;const maskG=()=>{if(MSK)return MSK;const ar=(r,h,a)=>new T.CylinderGeometry(r,r,h,22,1,true,-a/2,a).scale(1,1,1.24),q=[[ar(.113,.064,2.5),'#e6ebf1',[0,.148,-.006]],[ar(.1165,.046,2.2),'#2a5f7d',[0,.149,-.006]],[ar(.1175,.007,1.9),'#9fe4f7',[0,.163,-.006]],[ar(.111,.026,6.28),'#26324c',[0,.148,-.008]],[bx(.014,.05,.045),'#e2701f',[.113,.148,.02]],[bx(.014,.05,.045),'#e2701f',[-.113,.148,.02]]];
  MSK=new T.Mesh(mergeP(q),propM());MSK.castShadow=true;MSK.frustumCulled=false;MSK.visible=false;scene.add(MSK);return MSK};
-function maskPose(){const on=!!(G&&P&&maskOn()&&!HV);if(!on){if(MSK)MSK.visible=false;return}const m=maskG(),i=BI.Head*3,q=BI.Head*4;m.visible=true;m.position.set(...worldOf(P,JP[i],JP[i+1],JP[i+2]));m.quaternion.setFromAxisAngle(V(0,1,0),P.yaw).multiply(new T.Quaternion(qA[q],qA[q+1],qA[q+2],qA[q+3]));const k=P.mkT=min(1,(P.mkT||0)+.06);m.scale.setScalar(1.12+.35*(1-k))}
+function maskPose(){const on=!!(G&&P&&maskOn()&&!HV);if(!on){if(MSK)MSK.visible=false;return}const m=maskG(),i=BI.Head*3,q=BI.Head*4;m.visible=true;m.position.set(...worldOf(P,JP[i],JP[i+1],JP[i+2]));m.quaternion.setFromAxisAngle(V(0,1,0),P.yaw).multiply(new T.Quaternion(qA[q],qA[q+1],qA[q+2],qA[q+3]));const k=P.mkT=min(1,(P.mkT||0)+.06);m.scale.setScalar(1.02+.35*(1-k))}
 /* 휘두르기: 뒤로 젖힘(0~.32) → 빠르게 침(.32~.56) → 되돌아옴. 가벼운 것은 좌우로 번갈아, 망치·도끼는 머리 위에서 내려침 */
 function swing7(){const m=sv.eq.m,big=/Hammer|Axe/.test(m),run=P.run>.5?1:0,bob=P.sp>.2&&P.gt?cos(P.gt.ph*4*PI)*.03:sin((G?G.t:0)*1.8)*.01;const G0=big?{p:V(-.13,1.02+bob,.24),d:V(.42,.62,.55)}:{p:V(-.22,1.0+bob,.26),d:V(-.12,.72,.62)};G0.tw=-.12;G0.ln=.08+run*.16;if(!(P.mel>0)){G0.d.normalize();return G0}
   const u=1-P.mel/P.melm,w=smooth(0,big?.32:.26,u),

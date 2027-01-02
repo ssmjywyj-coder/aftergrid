@@ -38,7 +38,7 @@ const tabs=(L,cur,f)=>{const t=el('div','tb');t.setAttribute('role','tablist');L
 const sec=(t,r='')=>{const d=el('div','sec');d.innerHTML=`<h3>${esc(t)}</h3><span>${r}</span>`;return d};
 
 /* ── 1. 기지 ── */
-const heroImg=()=>sv.ch==='Hero'?'<img class="hp" alt="수리대원" src="a/portrait.webp?v=1">':`<img class="hp th" alt="${SURV[sv.ch]}" src="${thumb('g',sv.ch)}">`;
+const heroImg=()=>`<img class="hp" alt="${SURV[sv.ch]}" src="a/hm_${sv.ch}.webp${AQ}">`;
 const goBtn=()=>{if(!RDY){const h=btn('or cta',ldTx(),()=>{wantS=1;initSound();ldBtn()});h.id='hr';h.classList.add('ldg');return h}const h=btn('or cta','우리 동네로 출발',()=>S&&S.gps?startHere():start(),'');h.insertAdjacentHTML('beforeend',ARW);h.id='hr';return h};
 
 /* ── 2. 지역 지도 ── */
@@ -104,7 +104,7 @@ function pickM(k,n){const L=ownL(k),b=modal(`<h2>${n} 장비</h2>${L.length?'':`
 function itemM(k,dir){if(GEAR[k])return gearM(k);if(WEAPON[k])return wpM(k);if(MELEE[k]){const on=sv.eq.m===k,m=MELEE[k],q=MELEE[sv.eq.m];return modal(`<div class="r">${art(k,'m')}<div class="g"><h2>${m[0]}</h2><p class="d">근접 무기 ${rarH(k)}</p></div></div>${wT({'피해':q[1],'닿는 거리(m)':q[2],'휘두르는 시간(초)':q[3]},{'피해':m[1],'닿는 거리(m)':m[2],'휘두르는 시간(초)':m[3]},'지금',on?'지금':'바꾼 뒤')}`,[[on?'사용 중':'장착',()=>{sv.eq.m=k;save();closeM();uiKeep()},'or'],['닫기',closeM]])}
   const n=k in sv.res?sv.res[k]:sv.st[k]||0,t=THROW[k],cr=CRAFT.find(c=>c[0]===k),B=[];if(t)B.push([sv.eq.t===k?'사용 중':'투척 무기로 장착',()=>{sv.eq.t=k;save();closeM();uiKeep()},'or']);if(cr)B.push(['작업대에서 만들기',()=>{closeM();wbT='make';uiGo(wbView())},t?'':'or']);B.push(['닫기',closeM]);
   modal(`<div class="r">${art(k,'m')}<div class="g"><h2>${ITEM[k][0]}</h2><p class="d">보유 ${numF(n)}개 · 한 칸에 ${ITEM[k][2]}개</p></div></div><p style="margin-top:10px">${t?t[2]:USEI[k]}</p>${n?'':`<p class="fine">${vi('lock',14)} 상가를 수색하면 구할 수 있어요.</p>`}`,B)}
-function uiWho(b){head('수리대원','모습만 달라요. 능력은 장비로 정해져요');const g=el('div','gd');for(const k in SURV){const q=el('button','c'+(sv.ch===k?' on':''));q.innerHTML=(k==='Hero'?'<span class="tl"><img alt="" style="object-fit:cover;object-position:50% 2%;transform:scale(1)" src="a/portrait.webp?v=1"></span>':`<span class="tl"><img alt="" src="${thumb('g',k)}"></span>`)+`<span>${SURV[k]}</span>`;q.onclick=()=>{sv.ch=k;save();uiKeep()};g.append(q)}b.append(g)}
+function uiWho(b){head('수리대원','모습만 달라요. 능력은 장비로 정해져요');const g=el('div','gd');for(const k in SURV){const q=el('button','c'+(sv.ch===k?' on':''));q.innerHTML=`<span class="tl"><img alt="" loading="lazy" style="object-fit:cover;object-position:50% 1%;transform:scale(1)" src="a/hm_${k}.webp${AQ}"></span><span>${SURV[k]}</span>`;q.onclick=()=>{sv.ch=k;save();suitUp();uiKeep()};g.append(q)}b.append(g)}
 
 /* ── 6. 장비 비교 ── */
 const chg=(i,n,a,t,b,g)=>`<div class="cg">${vi(i,24,g>0?'sg':g<0?'rd':'')}<span class="g">${n}</span><span class="d">${a}</span><i>→</i><b class="${g>0?'up':g<0?'dn2':''}">${b}${t?`<small>${g>0?'좋아짐':'나빠짐'} ${t}</small>`:''}</b></div>`;
