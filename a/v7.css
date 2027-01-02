@@ -268,4 +268,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #dfe3f6;outline-offse
 #hud #fi.on,#hud #fi.pr,#hud #fi:active,#hud #rl.pr,#hud #rl:active,#hud #ps:active{background:radial-gradient(circle at 50% 30%,#5ff5dc,#2b8f9c 70%)!important;color:#101230}
 #hud #rl.cd,#hud #fi.cd{border-color:#5f68a8!important}#hud #rl::before{border-radius:50%!important}#hud .hit::after{border-radius:50%!important}
 .zpin{border-radius:50%!important}
-#hub .ht,#hub .hl,#hub>header>button:first-child,.rgo{border-radius:16px}
+#rgo{border-radius:18px!important}
+#hbT{border-radius:18px!important}
+#ui .tb button{white-space:nowrap;letter-spacing:-.02em}#ui .tb{grid-auto-columns:minmax(max-content,1fr)}#ui .tb button{padding-inline:6px}
+#ui select{border-radius:16px!important}
+#hud :is(#fi,#rl,#ps):is(.on,.pr,.cd,.no,.lo,:active,[disabled]):not(#x),#hud.hv #fi:not(#x){border-image:none!important}
