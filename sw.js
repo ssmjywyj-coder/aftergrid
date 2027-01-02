@@ -1,5 +1,5 @@
-/* AFTERGRID 저장소: 버전이 붙은 게임 파일과 지도 조각은 휴대폰에 저장, 첫 페이지는 항상 새것을 먼저 확인 */
-const C='aftergrid-1',MAPC='aftergrid-map-1';
+/* SAUCER STREET 저장소: 버전이 붙은 게임 파일과 지도 조각은 휴대폰에 저장, 첫 페이지는 항상 새것을 먼저 확인 */
+const C='saucerstreet-1',MAPC='saucerstreet-map-1';
 self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 const first=async(n,q)=>{const c=await caches.open(n),h=await c.match(q);if(h)return h;const r=await fetch(q);if(r.ok)c.put(q,r.clone()).catch(()=>{});return r};
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);

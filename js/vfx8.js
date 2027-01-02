@@ -1,5 +1,5 @@
-/* ── 효과 v8: 입자 하나하나가 힘·중력·저항을 받는 연기·불·피·파편 · 탄피 · 핏자국 · 관절로 쓰러지는 몸 ──
-   그림 a/vfx8.webp(256px 16칸): 0~3 연기 · 4~5 불 · 6~7 피 분사 · 8 총구 불꽃 · 9 섬광 · 10 파편 · 11 빛 · 12~15 바닥 핏자국 */
+/* ── 효과 v8: 입자 하나하나가 힘·중력·저항을 받는 연기·불·피·파편 · 탄피 · 빛 자국 · 관절로 쓰러지는 몸 ──
+   그림 a/vfx8.webp(256px 16칸): 0~3 연기 · 4~5 불 · 6~7 피 분사 · 8 총구 불꽃 · 9 섬광 · 10 파편 · 11 빛 · 12~15 바닥 빛 자국 */
 let FX8=null;
 class Part8{constructor(tex){const M=this.M=420,g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));g.setIndex([0,1,2,0,2,3]);const A3=n=>{const a=new T.InstancedBufferAttribute(new Float32Array(M*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a);return a};this.a=A3('ia');this.b=A3('ib');this.c=A3('ic');this.d=A3('id');g.instanceCount=0;this.g=g;this.L=[];
   this.u={t:{value:tex},sun:{value:new T.Color(1,1,1)},amb:{value:new T.Color(.5,.5,.5)}};
@@ -25,7 +25,7 @@ class Part8{constructor(tex){const M=this.M=420,g=new T.InstancedBufferGeometry;
    this.g.instanceCount=i;this.o.visible=i>0;for(const q of[this.a,this.b,this.c,this.d])q.needsUpdate=true}
   move(dx,dz){for(const e of this.L){e.x-=dx;e.z-=dz}}}
 const smoke8=()=>floor(Math.random()*4);
-/* 바닥 핏자국: 고인 피는 천천히 번짐. BLM 자리를 그대로 이어받아 동네 이동 때 같이 움직임 */
+/* 바닥 빛 자국: 고인 피는 천천히 번짐. BLM 자리를 그대로 이어받아 동네 이동 때 같이 움직임 */
 const BGROW=[];function initBlood8(t){scene.remove(BLM);const g=new T.PlaneGeometry(1,1).rotateX(-PI/2),n=BLN,c=new T.InstancedBufferAttribute(new Float32Array(n*2),2);g.setAttribute('ce',c);const m=new T.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,color:'#ffffff'});
   m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 ce;varying float vD;\n'+s.vertexShader.replace('#include <uv_vertex>','vUv=(vec2(mod(ce.x,4.),3.-floor(ce.x/4.))+(uv-.5)*.98+.5)/4.;vD=ce.y;');s.fragmentShader='varying float vD;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 bt=texture2D(map,vUv);vec3 bc=vD>.5?vec3(.045,.035,.085):mix(vec3(.02,.16,.16),vec3(.10,.55,.50),bt.r);diffuseColor=vec4(bc*(.55+bt.r*.7),bt.a*(vD>.5?.78:.8));').replace('#include <output_fragment>','if(vD<.5)outgoingLight+=vec3(.10,.50,.46)*smoothstep(.45,.95,bt.r)*bt.a;\n#include <output_fragment>')};
   BLM=new T.InstancedMesh(g,m,n);BLM.receiveShadow=true;BLM.renderOrder=-9;BLM.frustumCulled=false;for(let i=0;i<n;i++)BLM.setMatrixAt(i,m0.makeScale(0,0,0));BLM.userData.ce=c;BLM.visible=!!sv.op.blood;scene.add(BLM)}
@@ -50,7 +50,7 @@ function boom8(x,z,r){const y=gy(x,z);FX8.add(11,3,x,y+.8,z,r*2.6,{d:.11,c:[.8,.
   for(let i=0;i<20;i++){const a=rr(0,6.28),v=rr(3,10);FX8.add(11,3,x,y+.6,z,rr(.04,.075),{st:4.5,d:rr(.4,1),vx:cos(a)*v,vz:sin(a)*v,vy:rr(2,8),g:11,dr:.7,c:[1.9,1.0,2.8],a:2,fi:.01,b:.25})}
   for(let i=0;i<12;i++){const a=rr(0,6.28),v=rr(2,6.5);FX8.add(10,2,x,y+.4,z,rr(.07,.2),{d:rr(1,1.7),vx:cos(a)*v,vz:sin(a)*v,vy:rr(3,7.5),g:10.5,b:.32,rv:rr(-14,14),c:[.42,.39,.35]})}
   stain8(x,z,r*1.5,12,rr(0,6.28),{k:1})}
-/* 화염방사기 불길 */
+/* 플라즈마 방사기 불길 */
 function flame8(mz,a){{const X=sin(a),Z=cos(a);for(let i=0;i<3;i++){const v=rr(4,8);FX8.add(4+(i&1),1,mz[0]+X*(.12+i*.22),mz[1],mz[2]+Z*(.12+i*.22),.16+i*.07,{d:rr(.16,.26),vx:X*v,vz:Z*v,vy:rr(-.2,.3),gr:1.8,rv:rr(-4,4),h:1.35,c:[.2,.14,.1],a:1,fi:.01})}const e=FX8.add(8,3,mz[0],mz[1],mz[2],.26,{st:3,d:.09,c:[1.5,.8,2.4],a:.8,fi:.001});e.dx=X;e.dz=Z}for(let i=0;i<4;i++){const b=a+rr(-.13,.13),v=rr(9,13),q=.2+i*.28;FX8.add(4+(Math.random()<.5?1:0),1,mz[0]+sin(b)*q,mz[1],mz[2]+cos(b)*q,rr(.24,.34),{d:rr(.42,.62),vx:sin(b)*v,vz:cos(b)*v,vy:rr(-.4,.7),dr:1.4,gr:3.6,rv:rr(-3,3),h:rr(1,1.3),c:[.2,.14,.1],a:.85,fi:.05})}if(Math.random()<.4)FX8.add(smoke8(),0,mz[0]+sin(a)*4,1.4,mz[2]+cos(a)*4,.8,{d:1.3,vy:1.5,dr:1,gr:1.6,c:[.15,.14,.13],a:.45,fi:.2})}
 /* 예전 이름으로 부르던 효과도 새 것으로 바꿔 그림 */
 const RE8={GroundDust:(x,y,z,s,o)=>dust8(x,z,s*1.1,1),FootstepDust:(x,y,z,s)=>dust8(x,z,s*.8,1),Impact_Concrete:(x,y,z,s,o)=>o.c&&o.c[0]>o.c[1]*2?0:hit8(x,y,z,0,0),Impact_Wood:(x,y,z)=>hit8(x,y,z,0,0),Impact_Metal:(x,y,z)=>hit8(x,y,z,0,0,1),MuzzleFlash_Warm:null,
@@ -92,7 +92,7 @@ function ragStep(e,dt){const R=e.rag,p=R.p,v=R.v;if(R.t>(e.big?5:3.2)||R.slp>.35
 function ragPose(e){const R=e.rag,p=R.p,Q=R.q,b=R.q0,set=(j,q)=>{for(let k=0;k<4;k++)Q[j*4+k]=b[j*4+k];rMul(Q,j,q)};const a=rq1.copy(rBase(p,1,3,14,18,rq1)).multiply(R.h0).clone(),c=rq2.copy(rBase(p,1,3,7,11,rq2)).multiply(R.c0).clone();set(1,a);set(2,a.clone().slerp(c,.5));for(const j of[3,4,6,10])set(j,c);
   const al=(j,k,L)=>{const i=RP[j]*3,m=RP[k]*3,o=R.d[j];rv1.set(...o).normalize();rv2.set(p[m]-p[i],p[m+1]-p[i+1],p[m+2]-p[i+2]);R.d[j]=[rv2.x,rv2.y,rv2.z];rq1.setFromUnitVectors(rv1,rv2.normalize());for(const q of L)rMul(Q,q,rq1)};al(3,5,[5]);al(7,8,[7]);al(8,9,[8,9]);al(11,12,[11]);al(12,13,[12,13]);al(14,15,[14]);al(15,16,[15,16,17]);al(18,19,[18]);al(19,20,[19,20,21]);
   qA.set(Q);hA[0]=p[0];hA[1]=p[1]/(R.HX!==HD?R.HX[1][1]/HD[1][1]:1);hA[2]=p[2];fk(R.HX)}
-/* 날아가는 총알: 무기마다 굵기·길이·속도가 다른 빛줄기 */
+/* 날아가는 탄: 무기마다 굵기·길이·속도가 다른 빛줄기 */
 const BUL={P:[.05,14,95,[.6,2.5,2.2]],M:[.042,16,105,[2.6,1.9,.6]],S:[.036,8,80,[2.6,.9,1.7]],R:[.055,28,130,[.8,1.9,2.8]],X:[.08,32,120,[1.7,1.1,3]],H:[.07,18,110,[.7,2.6,2.3]]};
 function bullet8(a,b,k='R'){const q=BUL[k]||BUL.R,x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],l=hypot(x,y,z);if(l<1.2)return;const v=q[2];FX8.add(11,3,a[0],a[1],a[2],q[0],{st:q[1],d:l/v*1.05,vx:x/l*v,vy:y/l*v,vz:z/l*v,c:q[3],a:1.5,fi:.001})}
 /* 근접 무기 자취: 무기 끝이 지나간 길을 따라 얇은 막 */
@@ -101,9 +101,9 @@ const trv=new T.Vector3;function trail8(dt){if(!TRL)return;for(const h of TRH)h.
  TRL.visible=TRH.length>2;if(!TRL.visible)return;const p=TRL.geometry.attributes.position,q=TRL.geometry.attributes.al,n=TRH.length;for(let i=0;i<TRLN;i++){const h=TRH[min(n-1,i)];p.array.set(h.a,i*6);p.array.set(h.b,i*6+3);const v=i<n?(i/n)*max(0,1-h.t/.14)*.27:0;q.array[i*2]=q.array[i*2+1]=max(0,v)}p.needsUpdate=q.needsUpdate=true}
 /* 근접 타격: 날붙이는 길게 베인 피, 둔기는 묵직한 먼지와 피 */
 function melee8(k,L){const blade=/Machete|Axe/.test(k),heavy=/Hammer|Axe|Shovel/.test(k),s=sin(P.yaw),c=cos(P.yaw);for(const[e,X,Z]of L){const y=e.y+1.25*e.sc,x=e.x-X*.2,z=e.z-Z*.2;if(blade){const sd=Math.random()<.5?1:-1;for(let i=0;i<3;i++)FX8.add(6+(i&1),2,x,y+rr(-.15,.15),z,rr(.4,.62),{st:1.6,a:.8,d:rr(.2,.34),vx:(c*sd+X*.6)*rr(2,3.6),vz:(-s*sd+Z*.6)*rr(2,3.6),vy:rr(.3,1.4),dr:4,gr:.8,c:BLC(),fi:.01})}else{FX8.add(9,3,x,y,z,.34,{d:.05,c:[1.5,1.3,1],fi:.001});for(let i=0;i<3;i++)FX8.add(smoke8(),0,x,y,z,.16,{d:.4,vx:X*rr(1,2)+rr(-.7,.7),vz:Z*rr(1,2)+rr(-.7,.7),vy:rr(0,.6),dr:3,gr:2,c:[.6,.55,.48],a:.4})}if(heavy)dust8(e.x,e.z,1.1,2)}if(L.length)G.hs=heavy?.085:.05}
-/* 전기톱: 갈리는 불티와 피, 엔진 연기 */
+/* 회전 광선톱: 갈리는 불티와 피, 엔진 연기 */
 function saw8(p,a,n){const s=sin(a),c=cos(a);for(let i=0;i<(n?5:1);i++)FX8.add(11,3,p[0],p[1]-.1,p[2],rr(.025,.04),{st:6,d:rr(.1,.26),vx:c*rr(-1.5,1.5)-s*rr(1,5),vz:-s*rr(-1.5,1.5)-c*rr(1,5),vy:rr(.5,4),g:9,c:[.8,2.6,2.4],a:2,fi:.01});if(n){for(let i=0;i<2;i++)FX8.add(6+i,2,p[0],p[1],p[2],rr(.4,.65),{st:1.6,a:.8,d:rr(.16,.28),vx:s*rr(-1,2)+c*rr(-2.5,2.5),vz:c*rr(-1,2)-s*rr(-2.5,2.5),vy:rr(.8,3),dr:3.5,gr:.8,c:BLC(),fi:.01});for(let i=0;i<3;i++)FX8.add(11,2,p[0],p[1],p[2],rr(.04,.08),{st:2.2,d:1,vx:rr(-3,3),vz:rr(-3,3),vy:rr(1,4.5),g:9.8,c:BLC(),sp:sv.op.blood?1:0,a:1.6})}if(Math.random()<.35)FX8.add(smoke8(),0,P.x-s*.1,1.2,P.z-c*.1,.12,{d:.9,vy:.8,vx:rr(-.3,.3),vz:rr(-.3,.3),gr:2.4,c:[.4,.4,.42],a:.3})}
-/* 헬기 기관총이 땅을 때릴 때: 흙기둥과 파편 */
+/* 비행접시 기관총이 땅을 때릴 때: 흙기둥과 파편 */
 function strafe8(x,z){for(let i=0;i<3;i++)FX8.add(smoke8(),0,x+rr(-.2,.2),.2,z+rr(-.2,.2),rr(.3,.5),{d:rr(.5,.9),vx:rr(-.6,.6),vz:rr(-.6,.6),vy:rr(1.4,3.4),dr:3,gr:1.7,rv:rr(-1,1),c:[.56,.50,.42],a:.55,fi:.03});for(let i=0;i<4;i++)FX8.add(10,2,x,.1,z,rr(.04,.11),{d:.9,vx:rr(-2.4,2.4),vz:rr(-2.4,2.4),vy:rr(2,5.5),g:10,b:.3,rv:rr(-12,12),c:[.42,.39,.35]});for(let i=0;i<4;i++)FX8.add(11,3,x,.15,z,.04,{st:5,d:rr(.12,.3),vx:rr(-4,4),vz:rr(-4,4),vy:rr(1,5),g:10,c:[.9,2.5,2.3],a:2,fi:.01});if(Math.random()<.3)stain8(x,z,rr(.3,.5),12,rr(0,6.28),{k:1})}
 function initVfx8(){initTrail();{const f=FX5.add.bind(FX5);FX5.add=(r,x,y,z,s,o)=>r===2?hit8(x,y,z,0,0,1):r===1?boom8(x,z,s*.32):f(r,x,y,z,s,o)}const t=new T.Texture(A.vfx8);t.needsUpdate=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;FX8=new Part8(t);initBlood8(t);initCas();for(const X of[FXA,FXB]){const f=X.add.bind(X);X.add=(k,x,y,z,s,o={})=>RE8[k]?RE8[k](x,y,z,s,o):f(k,x,y,z,s,o)}}
 
