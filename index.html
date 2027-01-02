@@ -327,6 +327,34 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 4px;b
 /* 한글이 낱말 가운데서 끊기지 않게 */
 :is(#mb,#ui,#zon,#dw) :is(p,span,.nt,.d){word-break:keep-all;overflow-wrap:break-word}
 
+
+/* ── SAUCER STREET: 둥근 홀로그램 판 ── */
+#ui :is(.p,.nt,.ms,.rg,.cg,.c,.obj,.mt0,.sc),#mb :is(.p,.nt,.ms),#zon .zp{border-radius:18px;box-shadow:inset 0 1px #ffffff2b,0 6px 18px #0a0a2a55;background:linear-gradient(165deg,#2d3170 0%,#1c1f4c 60%,#191b44)}
+#ui :is(.ms.on,.c.on,.mc.on,.p.on,.obj),#mb .mc.on{border-color:#5ff5dc;box-shadow:inset 0 0 18px #5ff5dc2e,0 6px 18px #0a0a2a55;background:linear-gradient(150deg,#2b4a7c,#1f2356 62%)}
+#ui .obj{border-left-width:1px}
+#ui:not(.hb),#mb,#dw{background:radial-gradient(ellipse at 80% -10%,#5a3fb055,transparent 55%),radial-gradient(ellipse at 0 100%,#2f8f9a33,transparent 50%),#14163a}
+#mb,#dw{border-radius:28px 28px 0 0;border-top:2px solid #5ff5dc}
+#ui #hd,#ui #nv{background:#171a46f2}#ui #hd{border-bottom:0;box-shadow:0 1px #5ff5dc55}
+#hd:after,#mb:after{width:34px;height:6px;border-radius:6px;background:radial-gradient(circle at 3px 3px,var(--or) 2.6px,transparent 3px) 0 0/11px 6px}
+#ui #nv{border-top:0;box-shadow:0 -1px #5ff5dc44}
+#ui #nv .on{border:0;border-radius:18px;margin:5px 6px;min-height:50px;background:linear-gradient(#5ff5dc33,#5ff5dc12);box-shadow:inset 0 0 0 1.5px #5ff5dc;color:#8ffff0}#ui #nv .on:before{display:none}
+#ui .tb,#ui .hz.ch{border:0;gap:6px}#ui .tb button,#ui .hz.ch button,#zon .zs button{border-radius:999px!important}#ui .tb .on::after{display:none}
+#ui .tb button.on,#ui .hz.ch button.on,#zon .zs button.on{background:#5ff5dc;color:#14163a;border:0;box-shadow:0 0 16px #5ff5dc66}
+#ui .ib,#hd #bk,#zon .ib,#ui .fb,.rnd{border-radius:50%!important;width:48px;height:48px;background:#262a66!important;border:1.5px solid #8f9be8!important}#ui #flb,#mb #flb{border-radius:999px!important;width:auto}#mb .ib,#dw .ib,#gu .ib{border-radius:50%}
+#ui .sec h3,#mb h2,#dw h2,#zon .zp h2{border-left:0;padding-left:0;font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;letter-spacing:0}#ui .sec h3:before,#zon .zp h2:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--or);box-shadow:0 0 10px var(--or);margin-right:8px;vertical-align:2px}#ui .sec h3{font-size:18px}#mb h2,#dw h2{font-size:24px}#hd h1{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;font-size:25px;letter-spacing:0}
+:is(#lau,#ui,#zon,#mb,#dw,#pk,#gu) button:is(.sb,.cb,.cta.s):not(.rd7b,.on,[disabled]),#lau .lr button{border-radius:999px;clip-path:none;background:linear-gradient(#343a86,#262a66);border:1.5px solid #7f8be0;box-shadow:inset 0 1px #ffffff33}.cta.s::before{display:none}
+:is(#lau,#ui,#zon,#mb,#dw,#pk,#gu) button:is(.or,.cta):not(.s,.rd7b,.no,.ldg,[disabled]){clip-path:none;border-radius:999px;border:0;background:linear-gradient(100deg,#5ff5dc,#7fd0ff 58%,#c9a7ff);color:#14163a;text-shadow:none;box-shadow:0 6px 22px #5ff5dc44,inset 0 2px #ffffffaa;font-weight:700}
+.or,.cta,.or.cta,.chf,.chf::before,.chf::after{clip-path:none!important;border-radius:999px}.chf,.chf::before,.chf::after{border-radius:18px}#lau #l1:before{display:none}#hr.ldg{border-radius:999px;background:linear-gradient(90deg,#5ff5dc var(--p,0%),#3a4a86 0)}
+#lau #l1{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400}
+#lau:before{background:linear-gradient(#14163a66,#0000 34%,#0000 60%,#14163acc 86%,#14163a)}#lau .lg{width:min(84%,430px);top:calc(var(--t) + 3.2vh);text-align:center}#lau .lg img{width:100%;display:block}#lau .lg2{font:400 clamp(22px,6.6vw,30px)/1.2 "Do Hyeon","IBM Plex Sans KR",sans-serif;color:#fff;text-shadow:0 2px 0 #1a1650,0 0 18px #ff7fb4;margin-top:2px}#lau .lc7{color:#d9fff8;letter-spacing:.02em;font-weight:600;margin-top:4px;text-shadow:0 1px 6px #14163a}
+#zon #q,#ui #sr input{border-radius:999px;background:#0f1130;border:1.5px solid #7f8be0;padding-inline:18px}#ui #sr button,#zf button{border-radius:50%!important;width:48px}
+#ui #mp,#mb #bmw{border-radius:20px;border:1.5px solid #5ff5dc88}#ui .tl,#mb .tl,#dw .tl{border-radius:16px!important}#ui .tl.em{border-radius:16px;border:1.5px dashed #7f8be0}
+:is(#ui,#mb,#dw) .tl{background:radial-gradient(circle at 50% 40%,#3c4296,#1a1c48 78%)!important}:is(#ui,#mb,#dw) .tl[class*="grade"]{box-shadow:inset 0 0 0 1.5px var(--grade)}:is(#ui,#mb,#dw) .tl[class*="grade"]:after{background:radial-gradient(circle at 12px 12px,var(--grade) 4px,transparent 4.5px)}
+#ui .eq{border:0;border-radius:24px;background:radial-gradient(ellipse at 50% 60%,#5a4fc0 0,#23276a 46%,#171a46 76%)}#ui .eh small{border-radius:999px;background:#14163acc;border:1px solid #5ff5dc88;color:#d9fff8}
+.own,#rgo.chf,.own1{border-radius:18px!important}.own{border:1.5px solid var(--f);background:linear-gradient(100deg,color-mix(in srgb,var(--f) 34%,#171a46),#171a46e6 72%)}#hbC span{border-radius:999px;border-color:#7f8be088;background:#171a46cc}
+#mm{border-radius:50%;border:2px solid #5ff5dc}#bars,#ob,#ms0,#gs,#ban,#bs,#cl,#lc2,#ia,#gm{border-radius:16px!important}#ob{box-shadow:inset 0 0 0 1px #5ff5dc66}.rb,#ps{border-radius:50%!important}#qb::before,#qb::after{clip-path:none;border-radius:26px}#ui .ps0,#ui .ps0>b{border-radius:99px}#ui .ps0>b{background:linear-gradient(90deg,#5ff5dc,#b79bff)}#ui .field-filter{border-radius:999px}
+#ui .sw,#mb .sw{border-color:#4a52a055}#md{background:#0b0c26cc}
+#fp .t{top:-2px}
 </style>
 <div id="lau" hidden></div>
 <div id="ld"><h1 class="f">LAST HOOD</h1><p id="lm" role="status">폐허가 된 우리 동네를 준비하는 중이에요</p><i><b id="lb"></b></i></div>

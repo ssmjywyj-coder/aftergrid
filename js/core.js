@@ -96,7 +96,7 @@ function worldMat(o={}){const m=new T.MeshLambertMaterial({side:o.side||T.FrontS
       ${o.wall?`float gr=smoothstep(1.2,.0,vWp.y);base*=1.-gr*.22;float dr=texture(uD,vec3(uv.x*.6,uv.y*.07,10.)).r;base*=.80+dr*.30;`:''}
       gN=ax==1?vec3(tn.x,tn.z*sign(vON.y),tn.y):(ax==0?vec3(tn.z*sign(vON.x),tn.y,tn.x):vec3(tn.x,tn.y,tn.z*sign(vON.z)));
       gN=normalize(mix(vON,normalize(gN+vON*.0),.0)+ (ax==1?vec3(tn.x,0.,tn.y):(ax==0?vec3(0.,tn.y,tn.x):vec3(tn.x,tn.y,0.)))*.9);
-      if(uSnow>0.&&!ns&&vON.y>.25){float sn=texture(uD,vec3((vWp.xz+uOff)*.09,10.)).r*.72+texture(uD,vec3((vWp.xz+uOff)*.31,3.)).r*.28;float w=smoothstep(.50,.66,sn+uSnow*.55-.33)*min(1.,uSnow*2.6)*smoothstep(.25,.6,vON.y);if(uSnow<.5)w*=L==0?.0:L==9?.75:1.;base=mix(base,vec3(.62,.66,.72),w*.92);}
+      if(uSnow>0.&&!ns&&vON.y>.25){float sn=texture(uD,vec3((vWp.xz+uOff)*.09,10.)).r*.72+texture(uD,vec3((vWp.xz+uOff)*.31,3.)).r*.28;float w=smoothstep(.50,.66,sn+uSnow*.55-.33)*min(1.,uSnow*2.6)*smoothstep(.25,.6,vON.y);if(uSnow<.5)w*=L==0?.0:L==9?.75:1.;base=mix(base,vec3(.40,.46,.66),w*.92);}
       base*=1.-uWet*.38;gSpec=max(gSpec,uWet*(vON.y>.5?.9:.3));
       diffuseColor.rgb*=base;`)
      .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
