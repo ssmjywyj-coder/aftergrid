@@ -50,6 +50,8 @@ const PAY=false;
 const ADS=!!(self.NAT&&self.NAT.ad)||(location.hostname==='127.0.0.1'&&/[?&]ads=1/.test(location.search));
 const save=()=>{try{const j=JSON.stringify(sv);localStorage.setItem('unplugtown',j);self.NAT&&NAT.keep(j)}catch(e){}};
 /* 장착 효과 합계 */
+/* 저장이 깨졌을 때: 없는 장비 이름과 숫자가 아닌 값만 기본값으로 되돌림. 멀쩡한 기록은 그대로 */
+{const N=v=>typeof v==='number'&&isFinite(v);for(const g of['res','st','prog','base'])for(const k in sv[g])if(!N(sv[g][k]))sv[g][k]=SV0[g][k]||0;if(!N(sv.pass.xp))sv.pass.xp=0;for(const[g,T0]of[['gear',GEAR],['wp',WEAPON],['ml',MELEE]])for(const k in sv[g])if(!T0[k])delete sv[g][k];else if(!N(sv[g][k])&&sv[g][k]!==true)sv[g][k]=1;if(!Object.keys(sv.wp).length)sv.wp.Pistol_Field=1;if(!Object.keys(sv.ml).length)sv.ml.Melee_Pipe=1;const q=sv.eq;if(!WEAPON[q.a])q.a='Pistol_Field';if(q.b&&!WEAPON[q.b])q.b=null;if(!MELEE[q.m])q.m='Melee_Pipe';if(!THROW[q.t])q.t='grenade';for(const k in sv.wear)if(sv.wear[k]&&!GEAR[sv.wear[k]])delete sv.wear[k];if(!SURV[sv.ch])sv.ch='Hero'}
 /* 기본 차폐 고글은 누구나 기본으로 하나 가짐 (전파 방해용) */
 if(sv.op.night===undefined)sv.op.night=0;if(sv.op.bgm===undefined)sv.op.bgm=1;if(!Object.keys(sv.gear).some(k=>GEAR[k]&&GEAR[k][1]==='Face')){sv.gear.GEAR_Mask_Dust=1;save()}
 if(!sv.hv){if(sv.ch==='Ranger')sv.ch='Hero';sv.hv=1}
