@@ -1,6 +1,6 @@
 상태: 완료
 
-# UNPLUG TOWN — 우리동네 로봇 대소동
+# UNPLUG TOWN — 로봇소동
 
 - 바탕: `ads` 가지 54019f5 (LAST HOOD). 이 가지는 `skin-robot`이고 바탕 가지는 바꾸지 않았어요.
 - 다른 이름 후보: **GEAR MUTINY**, **OFFLINE ALLEY**

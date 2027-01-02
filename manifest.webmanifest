@@ -1,6 +1,6 @@
 {
- "name": "UNPLUG TOWN 우리동네 로봇 대소동",
- "short_name": "UNPLUG TOWN",
+ "name": "로봇소동",
+ "short_name": "로봇소동",
  "lang": "ko",
  "start_url": "./",
  "display": "standalone",
