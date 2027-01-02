@@ -1,6 +1,6 @@
 'use strict';
 /* 거리 소품·근접 무기·던지는 물건·상가 물건·비행접시·자동차 → a/world.bin, a/props.bin, a/heli.bin, a/veh.json
-   나무와 시골·공장 건물 몇 종만 바탕 게임(LAST HOOD, 같은 운영자)의 a/world.bin 모양을 색만 바꿔 씀. 실행: node tools/art/world.js */
+   나무와 시골·공장 건물 몇 종만 바탕 게임(원래 게임, 같은 운영자)의 a/world.bin 모양을 색만 바꿔 씀. 실행: node tools/art/world.js */
 const {direct,hex}=require('./sdf.js'),zlib=require('zlib'),fs=require('fs'),path=require('path'),{execSync}=require('child_process'),A=path.join(__dirname,'../../a/');
 const {sin,cos,hypot,PI,min,max,abs,sqrt}=Math;
 const s2l=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,L3=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255].map(v=>s2l(v/255))};
